@@ -12,7 +12,7 @@
     },
     {
       "id": "nirvana-nevermind",
-      "title": "Nevermind [20th Anniversary Edition] - CD One (Original Album + B-Sides)",
+      "title": "Nevermind",
       "artist": "Nirvana",
       "year": 1991,
       "cover": "covers/nirvana-nevermind.jpg",
@@ -29,5 +29,5 @@
       "versions": 3
     }
   ],
-  "updated": "2026-11-22"
+  "updated": "2026-12-04"
 }
