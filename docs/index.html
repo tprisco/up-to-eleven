@@ -10,20 +10,31 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></div></details></header>
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="index.html" aria-current="page">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a></div></details></header>
 <main>
 
 <section class="hero">
-<div class="txt"><h1>The same album, made louder.</h1>
-<p>When an old album is reissued, it often comes back louder than the original. Up to Eleven? measures each edition, song by song, to show what changed.</p>
-<div class="acts"><a class="go" href="story.html" id="lead">Read the story</a><a href="check.html">Check your own copy</a></div></div>
+<div class="txt"><h1>Up to Eleven?</h1>
+<p class="big2">The same albums, made louder.</p>
+<p>A digital humanities project that measures how albums changed each time they were reissued on CD and online.</p>
+<div class="acts"><a class="go" href="story.html" id="lead">Read the story</a><a href="albums.html">Browse the albums</a></div></div>
 <div class="pic"><span class="cap" id="cap"></span><div class="chart" id="pic"></div></div>
+</section>
+
+<section class="sec" style="padding-top:72px">
+<h2>Start here</h2>
+<ul class="dir">
+<li><a href="story.html"><b>Story</b><span>Scroll through one album getting louder, song by song. Start with this if you’re new.</span></a></li>
+<li><a href="albums.html"><b>Albums</b><span>Compare every album, edition and measurement we have.</span></a></li>
+<li><a href="method.html"><b>Method</b><span>How we measure, what the numbers mean and how we test them.</span></a></li>
+<li><a href="check.html"><b>Check your copy</b><span>Measure a song from your own collection in your browser.</span></a></li>
+</ul>
 </section>
 
 <section class="sec duo">
 <div><h2>Every CD has a ceiling.</h2>
 <p>A CD can only hold sound up to a fixed level. Through the 1990s and 2000s, labels competed to make records sound louder than each other. People call it the loudness war.</p>
-<p>Once the loudest moments touch the ceiling, the only way to go louder is to flatten them and raise everything else.</p></div>
+<p>Once the loudest moments touch the ceiling, the only way to go louder is to hold them down and raise everything else. The tool that does it is called a limiter.</p></div>
 <div class="turn"><canvas id="wave" role="img" aria-label="Illustration of a sound wave that flattens against a ceiling as the volume goes up"></canvas>
 <label for="vol">Turn it up <output id="volout" for="vol">4</output></label><input id="vol" type="range" min="1" max="11" step="1" value="4">
 <p class="say2" id="volsay" aria-live="polite"></p><p class="soft" style="font-size:15px;margin-top:2px">This is an illustration, not a measurement.</p></div>
@@ -52,14 +63,9 @@
 </ol>
 <div class="acts"><a href="method.html">Read the full method</a></div>
 </section>
-
-<section class="sec">
-<h2>Have a CD on the shelf?</h2>
-<p class="lead">Measure a song from it in your browser. Nothing leaves your computer. If we don’t have that edition yet, you can send us your rip.</p>
-<div class="acts"><a class="go" href="check.html">Check your copy</a><a href="contribute.html">Contribute an edition</a></div>
-</section>
 </main>
-<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+
+<footer><p>Up to Eleven? is a digital humanities project by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><nav aria-label="All pages"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a><a href="contribute.html">Contribute</a><a href="https://github.com/tprisco/up-to-eleven">Data and code</a></nav></footer>
 <script src="site.js"></script>
 <script>
 (function(){
@@ -70,7 +76,7 @@ summary().then(function(d){
     return '<li><a href="albums.html#'+a.id+'">'+esc(a.title)+'<small>'+esc(a.artist)+', '+p.year+' to '+q.year+'</small></a>'+
     '<svg role="img" aria-label="From '+f(p.lufs)+' LUFS in '+p.year+' to '+f(q.lufs)+' LUFS in '+q.year+'"><defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+X(p.lufs)+'%" x2="'+X(q.lufs)+'%"><stop stop-color="'+css(p.lufs)+'"/><stop offset="1" stop-color="'+css(q.lufs)+'"/></linearGradient></defs><line x1="0" x2="100%" y1="14" y2="14" stroke="#3A2831"/><line x1="100%" x2="100%" y1="2" y2="26" stroke="#F6ECEE" stroke-width="4"/><line x1="'+X(p.lufs)+'%" x2="'+X(q.lufs)+'%" y1="14" y2="14.01" stroke="url(#'+id+')" stroke-width="10" stroke-linecap="round"/><g fill="#B5A3AB" font-size="15" text-anchor="middle"><text x="'+X(p.lufs)+'%" y="42">'+f(p.lufs)+'</text><text x="'+X(q.lufs)+'%" y="42">'+f(q.lufs)+'</text><text x="100%" y="42" text-anchor="end">0, the ceiling</text></g></svg><b>'+(dl>=0?'+':'\u2212')+Math.abs(dl).toFixed(1)+' dB</b></li>'}).join('');
   return Promise.all([load(d.first),ready()]).then(function(r){
-    $('lead').textContent='See what happened to '+r[0].title;$('cap').textContent=r[0].title+', song by song. Taller and brighter is louder.';
+    $('lead').textContent='Read the story of '+r[0].title;$('cap').textContent=r[0].title+', song by song. Taller and brighter is louder.';
     var b=Bars($('pic'),0),i=0,t;b.album(r[0]);b.show(0,{outline:1});
     function next(){if(++i<r[0].versions.length){b.show(i,{outline:1});t=setTimeout(next,2600)}}
     if(reduce)b.show(r[0].versions.length-1,{outline:1});else t=setTimeout(next,2400);
@@ -84,7 +90,7 @@ function draw(){var r=fit(cv),x=r[0],W=r[1],H=r[2],M=H/2,half=M-10,b=W/N,hit=0;
   x.fillStyle=INK;x.fillRect(0,M-half-6,W,3);x.fillRect(0,M+half+3,W,3);
   for(var i=0;i<N;i++){var v=sh[i]*(.22+cur*.135),h=Math.max(2,Math.min(1,v)*half);if(v>=1)hit++;x.fillStyle=css(-17+Math.min(1,v)*11);x.fillRect(i*b,M-h,b*.66,h*2)}
   return hit}
-function say(){var hit=sh.filter(function(s){return s*(.22+lv*.135)>=1}).length;$('volout').textContent=lv;$('volsay').textContent=lv>=11?'Eleven. The peaks are gone and the whole song is one level.':hit>N*.25?'Louder, but the peaks are being cut flat.':hit?'The tallest peaks have hit the ceiling.':'Every peak has room.'}
+function say(){var hit=sh.filter(function(s){return s*(.22+lv*.135)>=1}).length;$('volout').textContent=lv;$('volsay').textContent=lv>=11?'Eleven. The peaks are gone and the whole song is one level.':hit>N*.25?'Louder, but a limiter is holding the peaks down.':hit?'The tallest peaks have reached the ceiling.':'Every peak has room.'}
 function step(){cur+=(lv-cur)*.2;if(Math.abs(lv-cur)<.01)cur=lv;draw();raf=cur===lv?0:requestAnimationFrame(step)}
 $('vol').addEventListener('input',function(){lv=+this.value;say();if(reduce){cur=lv;draw()}else if(!raf)raf=requestAnimationFrame(step)});
 draw();say();addEventListener('resize',draw);

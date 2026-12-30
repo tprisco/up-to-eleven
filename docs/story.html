@@ -14,8 +14,8 @@
 <main>
 <section id="story" aria-label="How one album changed across its editions">
 <div class="stage">
-<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html" aria-current="page">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html" aria-current="page">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></div></details></header>
-<div class="ceil">0 dB, the most a CD can hold</div>
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="index.html">Home</a><a href="story.html" aria-current="page">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="index.html">Home</a><a href="story.html" aria-current="page">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a></div></details></header>
+<div class="ceil" id="ceil">0 dB, the most a CD can hold</div>
 <div class="who"><select id="who" aria-label="Choose the album this story is about"></select></div>
 <div class="chart" id="main"></div>
 <div id="says"></div>
@@ -27,10 +27,10 @@
 <p class="lead" id="study">A <a href="https://aes2.org/publications/elibrary-page/?id=17085">2014 study by Emmanuel Deruty and Damien Tardieu</a> found that mainstream music grew louder and its transients less distinct, while the contrast between loud and soft passages was left almost alone. We’re adding albums to see how far that holds for reissues.</p>
 <h3 style="margin-top:52px">See the same story for</h3>
 <ul class="list" id="others"></ul>
-<div class="acts"><a class="go" href="albums.html">Explore the albums</a><a href="method.html">How we measure</a></div>
 </section>
 </main>
-<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+<a class="next" href="albums.html"><span>Next</span><b>Albums</b><span>See every album we have measured</span></a>
+<footer><p>Up to Eleven? is a digital humanities project by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><nav aria-label="All pages"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a><a href="contribute.html">Contribute</a><a href="https://github.com/tprisco/up-to-eleven">Data and code</a></nav></footer>
 <script src="site.js"></script>
 <script>
 (function(){
@@ -62,15 +62,16 @@ function tell(A){
     S.push({h:h,p:p,e:k,o:{outline:1},dn:d<=-.3})});
   var g=V[loud],shut=o.gap-g.gap;
   if(loud>0&&shut>=1.5){var pk=Math.abs(o.peak);S.push({h:'The ceiling never moved.',p:(pk<=1?'The '+o.year+' peaks '+(pk<.05?'already touched it':'came within '+n1(pk)+' of it')+'. ':'')+'Getting louder meant closing the gap between the average and the peaks.',e:loud,o:{gap:loud},half:1})}
+  if(loud>0&&g.near>=.05&&g.near>=o.near*5){var pc=function(v){return v<.01?'under 0.01%':v.toFixed(2)+'%'};S.push({h:'The peaks are packed together.',p:'In '+g.year+', '+pc(g.near)+' of all samples sit within 1 dB of the loudest one. In '+o.year+' it was '+pc(o.near)+'. That is the mark of a limiter: it holds the peaks down so the rest can come up.',e:loud,o:{outline:1,metric:'near'}})}
   if(loud>0&&N>2){var a=g.tracks.indexOf(Math.min.apply(null,g.tracks)),b=g.tracks.indexOf(Math.max.apply(null,g.tracks)),d0=o.tracks[b]-o.tracks[a],d1=g.tracks[b]-g.tracks[a];
     if(a!==b&&o.tracks[a]===Math.min.apply(null,o.tracks)&&d0>=1){var kept=d1>=d0-.3;
       S.push({h:kept?'The quiet song is still the quiet song.':'The quiet song moved closer.',p:q(A.songs[a])+' was '+n1(d0)+' below '+q(A.songs[b])+' in '+o.year+' and '+n1(d1)+' below in '+g.year+'.'+(kept&&shut>=1.5&&g.lra>=o.lra-.5?' What shrank was the short peaks, not the contrast between songs.':''),e:loud,o:{outline:1,hot:[a,b]}})}}
   return S}
 var D,B,St=[],says=[],step=-1,box=$('says');
-function on(){if(!St.length)return;var r=$('story').getBoundingClientRect(),i=Math.max(0,Math.min(St.length-1,Math.floor(-r.top/(r.height-innerHeight)*St.length)));if(i===step)return;step=i;says.forEach(function(e,k){e.classList.toggle('on',k===i);e.setAttribute('aria-hidden',String(k!==i))});B.show(St[i].e,St[i].o)}
+function on(){if(!St.length)return;var r=$('story').getBoundingClientRect(),i=Math.max(0,Math.min(St.length-1,Math.floor(-r.top/(r.height-innerHeight)*St.length)));if(i===step)return;step=i;says.forEach(function(e,k){e.classList.toggle('on',k===i);e.setAttribute('aria-hidden',String(k!==i))});var o=St[i].o;o.metric=o.metric||'lufs';B.show(St[i].e,o);$('ceil').textContent=o.metric==='near'?'Share of samples within 1 dB of the peak':'0 dB, the most a CD can hold'}
 /* long titles and very loud records leave less room, so the headline shrinks until it fits
    above the bars. If there is still no room, the text moves onto a dark plate low in the bars, clear of their tops */
-function fitAll(){says.forEach(function(e,i){var h=e.children[0],p=e.children[1];h.style.fontSize='';e.classList.remove('low');var lim=B.top(St[i].e)-12,z=parseFloat(getComputedStyle(h).fontSize),g=0;
+function fitAll(){says.forEach(function(e,i){var h=e.children[0],p=e.children[1];h.style.fontSize='';e.classList.remove('low');var lim=B.top(St[i].e,St[i].o.metric)-(St[i].o.metric?36:12),z=parseFloat(getComputedStyle(h).fontSize),g=0;
   while(e.offsetTop+e.offsetHeight>lim&&z>(innerWidth<760?21:26)&&g++<40){z*=.94;h.style.fontSize=z+'px'}if(e.offsetTop+e.offsetHeight>lim){h.style.fontSize='';e.classList.add('low')}})}
 function play(a,jump){return load(a).then(function(A){
   A.versions.forEach(function(v){var m=A.raw.versions.filter(function(w){return w.year===v.year&&w.label===v.label})[0];v.peak=m.metrics.peak});
@@ -82,7 +83,7 @@ function wanted(){var id=decodeURIComponent(location.hash.slice(1));return D.liv
 summary().then(function(d){D=d;var n=d.live.length,w=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][n]||n;
   $('tt').textContent=n===1?'One album can\u2019t prove a trend.':n<30?w+' albums can\u2019t prove a trend.':n+' albums and counting.';
   $('who').innerHTML=d.live.filter(function(a){return a.editions.length>1}).sort(function(a,b){return a.title.localeCompare(b.title)}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.title)+'</option>'}).join('');
-  return ready()}).then(function(){B=Bars($('main'),64);return play(wanted())}).then(function(){
+  return ready()}).then(function(){B=Bars($('main'),64,.58);return play(wanted())}).then(function(){
   $('who').addEventListener('change',function(){location.hash=this.value});addEventListener('hashchange',function(){play(wanted(),1)});
   addEventListener('scroll',on,{passive:true});addEventListener('resize',function(){B.size();fitAll()})})
 .catch(function(){box.innerHTML='<div class="say on"><h1>The story could not be loaded.</h1><p>Please reload the page.</p></div>'});

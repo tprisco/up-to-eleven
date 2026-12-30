@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html" aria-current="page">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html" aria-current="page">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></div></details></header>
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html" aria-current="page">Check your copy</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html" aria-current="page">Check your copy</a><a href="about.html">About</a></div></details></header>
 <main>
 <section class="sec" style="padding-top:56px">
 <h1>How loud is your copy?</h1>
@@ -27,7 +27,8 @@
 <div class="acts"><a class="go" href="contribute.html">Contribute this edition</a><a href="method.html">What these numbers mean</a></div>
 </section>
 </main>
-<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+<a class="next" href="contribute.html"><span>Next</span><b>Contribute</b><span>Send us an edition we don’t have</span></a>
+<footer><p>Up to Eleven? is a digital humanities project by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><nav aria-label="All pages"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a><a href="contribute.html">Contribute</a><a href="https://github.com/tprisco/up-to-eleven">Data and code</a></nav></footer>
 <script src="site.js"></script>
 <script>
 (function(){
@@ -75,11 +76,11 @@ function show(r,name){last=r;if(!isFinite(r.integrated)){$('msg').textContent='T
   $('msg').textContent='';$('res').hidden=false;var m=Math.floor(r.seconds/60),s=Math.round(r.seconds%60);if(s===60){m++;s=0}
   $('rh').textContent='Your song averages '+f(r.integrated)+' LUFS.';$('rn').textContent=name+', '+m+':'+(s<10?'0':'')+s;
   $('ruler').innerHTML=[['Your song',name,r.integrated]].concat(ref).map(row).join('');
-  $('nums').innerHTML=[['Average to peak',Math.abs(r.plr).toFixed(1),'dB','A smaller gap means flatter peaks.'],['Loudness range',r.lra.toFixed(1),'LU','The distance between quiet and loud passages.'],['Highest peak',f(r.peakDb),'dBFS','Zero is the ceiling.'],['Clipped samples',r.clipPct.toFixed(3),'%','The share sitting right at the ceiling.']].map(function(q){return '<div><strong>'+q[0]+'</strong><b>'+q[1]+' <small>'+q[2]+'</small></b><span>'+q[3]+'</span></div>'}).join('');
+  $('nums').innerHTML=[['Average to peak',Math.abs(r.plr).toFixed(1),'dB','A smaller gap means flatter peaks.'],['Loudness range',r.lra.toFixed(1),'LU','The distance between quiet and loud passages.'],['Within 1 dB of the peak',r.near<.01?'under 0.01':r.near.toFixed(2),'%','A limiter packs the peaks together, so this goes up.'],['Highest peak',f(r.peakDb),'dBFS','Zero is the ceiling.'],['Clipped samples',r.clipPct.toFixed(3),'%','The share sitting right at the ceiling.']].map(function(q){return '<div><strong>'+q[0]+'</strong><b>'+q[1]+' <small>'+q[2]+'</small></b><span>'+q[3]+'</span></div>'}).join('');
   draw();$('res').scrollIntoView({behavior:reduce?'auto':'smooth'})}
 function go(file){if(!file)return;$('msg').textContent='Measuring '+file.name+'. A long song can take a few seconds.';
   file.arrayBuffer().then(function(b){var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;return new AC(2,1,44100).decodeAudioData(b)}).then(function(b){return new Promise(function(ok){setTimeout(function(){ok(b)},30)})})
-  .then(function(b){var c=[];for(var i=0;i<Math.min(2,b.numberOfChannels);i++)c.push(b.getChannelData(i));show(meter.analyze(c,b.sampleRate),file.name)})
+  .then(function(b){var c=[];for(var i=0;i<Math.min(2,b.numberOfChannels);i++)c.push(b.getChannelData(i));var r=meter.analyze(c,b.sampleRate),lim=Math.pow(10,(r.peakDb-1)/20),k=0,n=0;c.forEach(function(d){for(var i=0;i<d.length;i++)if(d[i]>=lim||d[i]<=-lim)k++;n+=d.length});r.near=100*k/n;show(r,file.name)})
   .catch(function(){$('res').hidden=true;$('msg').textContent='Your browser could not read that file. Try a WAV, FLAC, MP3 or M4A.'})}
 $('file').addEventListener('change',function(){go(this.files[0])});
 var d=$('drop');['dragenter','dragover'].forEach(function(e){d.addEventListener(e,function(v){v.preventDefault();d.classList.add('over2')})});['dragleave','drop'].forEach(function(e){d.addEventListener(e,function(v){v.preventDefault();d.classList.remove('over2')})});

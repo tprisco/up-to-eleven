@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html" aria-current="page">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html" aria-current="page">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></div></details></header>
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html" aria-current="page">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html" aria-current="page">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a></div></details></header>
 <main>
 <section class="sec" style="padding-top:56px">
 <h1>How every edition is measured</h1>
@@ -26,13 +26,19 @@
 <div><dt>Loudness</dt><dd>How loud a song or disc is on average, in LUFS. Zero is the digital limit, so −8 is louder than −13. One unit is the same size as one decibel.</dd></div>
 <div><dt>Average to peak</dt><dd>The distance in decibels from the average up to the highest peak. When a record is pushed louder, this gap closes.</dd></div>
 <div><dt>Loudness range</dt><dd>How far the music moves between its quiet and loud passages, in LU.</dd></div>
-<div><dt>Samples near peak</dt><dd>The share of the audio within 1 dB of the loudest peak. A high share suggests a limiter is holding the peaks flat.</dd></div>
+<div><dt>Within 1 dB of peak</dt><dd>The share of samples within 1 dB of the loudest one. A limiter packs the peaks together at the top, so a high share is a sign of heavy limiting.</dd></div>
+<div><dt>Songs peaking over 0 dB</dt><dd>How many songs have a true peak above the limit. The samples fit on the disc, but the wave drawn between them goes higher, which some players can distort.</dd></div>
 </dl></section>
+<section class="sec" id="clipping"><h2>Why we don’t chart clipping</h2>
+<p class="lead">Clipping is when a sound wave hits the digital limit and gets cut off. We measure it, but in most of these files it is zero, even on the loudest records.</p>
+<p class="lead">That is because loud records are usually made with a limiter, which stops the peaks just short of the limit. We count a sample as clipped only within about 0.01 dB of full scale, so a limiter set to −0.1 dB scores zero however hard it works. Distortion added earlier, during recording or mixing, doesn’t show up either.</p>
+<p class="lead">So we look for what a limiter leaves behind: a smaller gap between average and peak, and more samples crowded within 1 dB of the top. The clipping figures are still in every CSV and JSON download.</p></section>
 <section class="sec" id="tests" hidden><h2 id="th"></h2><p class="lead" id="tp"></p>
 <details><summary>See every test</summary><div class="tw"><table><thead><tr><th>Test</th><th>What it checks</th><th class="n">Sample rate</th><th class="n">Measured</th><th class="n">Correct answer</th><th class="n">Allowed error</th><th>Result</th></tr></thead><tbody id="tb"></tbody></table></div></details>
 <h3 style="margin-top:40px" id="nh"></h3><ul class="steps" id="nt"></ul></section>
 </main>
-<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+<a class="next" href="check.html"><span>Next</span><b>Check your copy</b><span>Measure a song from your own CD</span></a>
+<footer><p>Up to Eleven? is a digital humanities project by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><nav aria-label="All pages"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a><a href="contribute.html">Contribute</a><a href="https://github.com/tprisco/up-to-eleven">Data and code</a></nav></footer>
 <script src="site.js"></script>
 <script>
 getJSON('validation.json').then(function(v){var R=v.results,ok=R.filter(function(r){return r.pass}).length;if(!R.length)return;

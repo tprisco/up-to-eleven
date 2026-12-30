@@ -10,29 +10,38 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html">The story</a><a href="albums.html" aria-current="page">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html">The story</a><a href="albums.html" aria-current="page">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></div></details></header>
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html" aria-current="page">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html" aria-current="page">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a></div></details></header>
 <main>
 <section class="sec" id="albums" style="padding-top:56px">
-<h1>Every album, from first edition to latest</h1>
-<p>Each line is one album. It starts at the first edition we measured and moves right with every reissue. Up is louder.</p>
-<div class="bar"><div><label for="q">Find an album or artist</label><input id="q" type="search" autocomplete="off"></div>
+<h1>Albums</h1>
+<p class="lead">See how every album changed, then open one to compare its editions song by song.</p>
+<h2 style="margin-top:56px">All albums over time</h2>
+<p>Each line is one album. It starts at the first edition we measured and moves right with every reissue.</p>
+<div class="bar"><div><span class="lab" id="ml">Measure</span><div class="scale meas" role="group" aria-labelledby="ml"></div></div>
 <div id="demo" hidden><label id="dl">Try it with made-up albums added</label><div class="scale" role="group" aria-labelledby="dl"></div></div></div>
+<p class="mnote" aria-live="polite"></p>
 <div class="over"><canvas id="ov" role="img" aria-label="Line chart of average loudness by release year, one line per album. Choose an album from the list below to read its values."></canvas><div class="tip" id="tip"></div></div>
-<div class="key"><span>Quieter<i id="ramp"></i>Louder</span><span id="note"></span></div>
-<ul class="list" id="list"></ul>
+<div class="key"><span id="rk"><span id="rlo"></span><i id="ramp"></i><span id="rhi"></span></span><span id="note"></span></div>
+<h2 style="margin-top:84px">Choose an album</h2>
+<div class="bar"><div><label for="q">Find an album or artist</label><input id="q" type="search" autocomplete="off"></div></div>
+<p id="none" role="status"></p><ul class="covers" id="list"></ul><button class="go" id="more" type="button" hidden></button>
+<p class="soft" style="font-size:15px">Album covers are shown for identification and belong to their owners.</p>
 </section>
 <section class="sec" id="album">
-<h2 id="vt"></h2><p id="vp"></p>
+<div class="head"><div id="va" aria-hidden="true"></div><div><h2 id="vt"></h2><p id="vp"></p></div></div>
+<div class="bar" style="margin-top:34px"><div class="scale meas" role="group" aria-label="Measure"></div></div>
+<p class="mnote"></p>
 <div class="view"><div class="chart" id="view"></div></div>
 </section>
 <section class="sec" style="padding-top:64px">
 <h3>Loudness through the disc</h3><p style="margin-top:6px">Each line is one edition, from the first second to the last. Discs of different lengths are stretched to match.</p>
 <canvas class="line" id="curve" role="img" aria-label="Line chart of loudness from the start to the end of each edition"></canvas>
-<div class="tw"><table><thead><tr><th>Edition</th><th>Catalog number</th><th class="n">Loudness, LUFS</th><th class="n">Average to peak, dB</th><th class="n">Loudness range, LU</th><th class="n">Samples near peak</th><th>Rip check</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Edition</th><th>Catalog number</th><th class="n">Loudness, LUFS</th><th class="n">Average to peak, dB</th><th class="n">Loudness range, LU</th><th class="n">Within 1 dB of peak</th><th class="n">Songs peaking over 0 dB</th><th>Rip check</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="acts"><a class="go" id="tell" href="story.html">Read this album as a story</a><a id="csv" href="#">Download as CSV</a><a id="json" href="#">Download as JSON</a><a href="method.html">What these numbers mean</a></div>
 </section>
 </main>
-<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+<a class="next" href="method.html"><span>Next</span><b>Method</b><span>How we measure, and what the numbers mean</span></a>
+<footer><p>Up to Eleven? is a digital humanities project by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><nav aria-label="All pages"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a><a href="contribute.html">Contribute</a><a href="https://github.com/tprisco/up-to-eleven">Data and code</a></nav></footer>
 <script src="site.js"></script>
 <script>(function(){
 /* overview: one line per album */
@@ -41,49 +50,64 @@ function rnd(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646
 function fake(n){var r=rnd(41),g=function(){return (r()+r()+r()-1.5)*1.5},o=[];
   function trend(y){return y<1990?-15.5+(y-1983)*.15:y<2005?-14.4+(y-1990)*.42:-8.1-(y-2005)*.07}
   for(var i=0;i<n;i++){var y=Math.round(1983+r()*24),e=[{year:y,type:'original',lufs:trend(y)+g()*1.3}],k=1+Math.floor(r()*3);while(k--){y+=4+Math.floor(r()*11);if(y>2026)break;e.push({year:y,type:'remaster',lufs:Math.min(-4.5,trend(y)+g()*1.5)})}
-    if(e.length>1)o.push({title:'Made-up album '+(i+1),artist:'',fake:true,editions:e})}return o}
+    e.forEach(function(v){v.gap=Math.max(5,.4-v.lufs+g()*.6);v.near=v.lufs<-11?.001:Math.pow((v.lufs+11)/5,2)*.7*(.6+r()*.8);v.lra=Math.max(2,6.5+g()*2)});if(e.length>1)o.push({title:'Made-up album '+(i+1),artist:'',fake:true,editions:e})}return o}
+var mt='lufs',was='lufs',mix=1;
 function match(a){var q=$('q').value.trim().toLowerCase();return !q||(a.title+' '+a.artist).toLowerCase().indexOf(q)>=0}
 function drawOver(){
   var r=fit(ov),x=r[0],W=r[1],H=r[2],sm=W<760,L=sm?18:0,R=W-(sm?128:190),B=H-34,y0=1e9,y1=0;
   all.forEach(function(a){a.editions.forEach(function(e){y0=Math.min(y0,e.year);y1=Math.max(y1,e.year)})});y0=Math.floor((y0-1)/5)*5;y1=Math.ceil((y1+1)/5)*5;
-  function X(y){return L+(y-y0)/(y1-y0)*(R-L)}function Y(l){return -l/20*B}
+  function X(y){return L+(y-y0)/(y1-y0)*(R-L)}var top={lufs:20,gap:20,lra:0,near:0};all.forEach(function(a){a.editions.forEach(function(e){top.lra=Math.max(top.lra,e.lra*1.15,12);top.near=Math.max(top.near,e.near*1.15,.1)})});
+  function Yv(v,k){return k==='lufs'?-v/20*B:B-v/top[k]*(B-34)}function Y(l){return Yv(l,mt)}function YE(e){return mix<1?Yv(e[was],was)*(1-mix)+Yv(e[mt],mt)*mix:Yv(e[mt],mt)}
+  function C(e){return MET[mt].css(e[mt])}
   x.textAlign='left';font(x,400,sm?13:15);
-  [-5,-10,-15].forEach(function(l){x.strokeStyle='#33232B';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(l));x.lineTo(W,Y(l));x.stroke();x.fillStyle='#B5A3AB';x.fillText(f(l).replace('.0','')+(l===-5?' LUFS':''),L,Y(l)-6)});
-  x.fillText('0, the ceiling',L,20);x.textAlign='center';for(var t=y0+(sm?5:5);t<y1;t+=(sm?10:5))x.fillText(t,X(t),H-8);
+  var tk=mt==='lufs'?[-5,-10,-15]:[],st=mt==='near'?[.02,.05,.1,.2,.5,1,2].filter(function(q){return top.near/q<=5})[0]||5:5;if(mt!=='lufs')for(var q0=st;q0<top[mt]*.98;q0+=st)tk.push(q0);
+  tk.forEach(function(l,i){x.strokeStyle='#33232B';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(l));x.lineTo(W,Y(l));x.stroke();x.fillStyle='#B5A3AB';x.fillText(mt==='near'?l.toFixed(st<.1?2:1)+'%'+(i===tk.length-1?' of samples':''):f(l).replace('.0','')+((mt==='lufs'?i===0:i===tk.length-1)?' '+MET[mt].unit:''),L,Y(l)-6)});
+  if(mt==='lufs')x.fillText('0, the ceiling',L,20);x.textAlign='center';for(var t=y0+(sm?5:5);t<y1;t+=(sm?10:5))x.fillText(t,X(t),H-8);
   pts=[];var dense=all.length>60,cut=y0+(y1-y0)*prog,labels=[];
   function line(a,o,w,ring){var e=a.editions,prev=null;
-    for(var i=0;i<e.length;i++){var p=[X(e[i].year),Y(e[i].lufs)];if(e[i].year>cut&&prev==null)return;
-      if(i){var q=e[i-1],k=Math.min(1,(cut-q.year)/(e[i].year-q.year||1));if(k<=0)return;var s=[X(q.year),Y(q.lufs)],n=[s[0]+(p[0]-s[0])*k,s[1]+(p[1]-s[1])*k],g=x.createLinearGradient(s[0],s[1],p[0]+.01,p[1]);g.addColorStop(0,css(q.lufs));g.addColorStop(1,css(e[i].lufs));x.globalAlpha=o;x.strokeStyle=g;x.lineWidth=w;x.beginPath();x.moveTo(s[0],s[1]);x.lineTo(n[0],n[1]);x.stroke();if(k<1)return}
+    for(var i=0;i<e.length;i++){var p=[X(e[i].year),YE(e[i])];if(e[i].year>cut&&prev==null)return;
+      if(i){var q=e[i-1],k=Math.min(1,(cut-q.year)/(e[i].year-q.year||1));if(k<=0)return;var s=[X(q.year),YE(q)],n=[s[0]+(p[0]-s[0])*k,s[1]+(p[1]-s[1])*k],g=x.createLinearGradient(s[0],s[1],p[0]+.01,p[1]);g.addColorStop(0,C(q));g.addColorStop(1,C(e[i]));x.globalAlpha=o;x.strokeStyle=g;x.lineWidth=w;x.beginPath();x.moveTo(s[0],s[1]);x.lineTo(n[0],n[1]);x.stroke();if(k<1)return}
       prev=1}
     }
-  function dots(a,o,rad){a.editions.forEach(function(e){if(e.year>cut)return;var p=[X(e.year),Y(e.lufs)];x.globalAlpha=o;x.beginPath();x.arc(p[0],p[1],rad,0,7);x.fillStyle=css(e.lufs);x.fill();if(rad>4){x.lineWidth=2;x.strokeStyle=AIR;x.stroke()}pts.push([p[0],p[1],a,e])})}
+  function dots(a,o,rad){a.editions.forEach(function(e){if(e.year>cut)return;var p=[X(e.year),YE(e)];x.globalAlpha=o;x.beginPath();x.arc(p[0],p[1],rad,0,7);x.fillStyle=C(e);x.fill();if(rad>4){x.lineWidth=2;x.strokeStyle=AIR;x.stroke()}pts.push([p[0],p[1],a,e])})}
   var focus=hov||null;
   all.filter(function(a){return a.fake}).forEach(function(a){var m=match(a),o=(focus&&focus!==a||!m)?.06:dense?.24:.6;line(a,o,dense?1.3:2);dots(a,o,dense?1.8:3)});
-  if(all.length>=30&&prog>=1){var bins={};all.forEach(function(a){a.editions.forEach(function(e){var b=Math.floor(e.year/3)*3;(bins[b]=bins[b]||[]).push(e.lufs)})});
+  if(all.length>=30&&prog>=1){var bins={};all.forEach(function(a){a.editions.forEach(function(e){var b=Math.floor(e.year/3)*3;(bins[b]=bins[b]||[]).push(e[mt])})});
     var m=Object.keys(bins).map(Number).sort(function(a,b){return a-b}).filter(function(b){return bins[b].length>4}).map(function(b){var s=bins[b].sort(function(p,q){return p-q});return [X(b+1),Y(s[s.length>>1])]});
     if(m.length>1){x.globalAlpha=focus?.2:1;[[AIR,9],[INK,4]].forEach(function(z){x.strokeStyle=z[0];x.lineWidth=z[1];x.lineJoin='round';x.beginPath();m.forEach(function(p,i){if(i)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1])});x.stroke()});
       labels.push([m[0][0],m[0][1]+30,'Middle album','left'])}}
-  all.filter(function(a){return !a.fake}).forEach(function(a){var on=match(a)&&(!focus||focus===a),o=on?1:.15;line(a,o,sm?3.5:5);dots(a,o,sm?6:8);var e=a.editions[a.editions.length-1];if(prog>=1&&all.length-real.length+real.length>0&&(real.length<=8||focus===a||picked===a))labels.push([X(e.year)+14,Y(e.lufs)+6,a.title,'left',o])});
+  all.filter(function(a){return !a.fake}).forEach(function(a){var on=match(a)&&(!focus||focus===a),o=on?1:.15;line(a,o,sm?3.5:5);dots(a,o,sm?6:8);var e=a.editions[a.editions.length-1];if(prog>=1&&all.length-real.length+real.length>0&&(real.length<=8||focus===a||picked===a))labels.push([X(e.year)+14,YE(e)+6,a.title,'left',o])});
   labels.sort(function(a,b){return a[1]-b[1]});for(var i=1;i<labels.length;i++)if(labels[i][1]-labels[i-1][1]<20&&Math.abs(labels[i][0]-labels[i-1][0])<160)labels[i][1]=labels[i-1][1]+20;
   labels.forEach(function(l){x.globalAlpha=l[4]||1;x.textAlign=l[3];font(x,800,sm?12:16,1);x.lineJoin='round';x.lineWidth=6;x.strokeStyle=AIR;x.strokeText(l[2],l[0],l[1]);x.fillStyle=INK;x.fillText(l[2],l[0],l[1])});
   x.globalAlpha=1}
+function measure(k){was=mt;mt=k;var Q=MET[k];[].forEach.call(document.querySelectorAll('.mnote'),function(p){p.textContent=Q.note});
+  document.querySelector('.over').classList.toggle('open',k!=='lufs');var w={lufs:['Quieter','Louder'],gap:['More room','Held down'],near:['Fewer','More'],lra:['','Color isn\u2019t used for this one.']}[k];$('rlo').textContent=w[0];$('rhi').textContent=w[1];$('ramp').hidden=k==='lra';
+  if(vb)vb.metric(k);if(shownAlbum)head();if(was===mt)return;if(reduce){mix=1;drawOver();return}var s=performance.now();mix=0;(function g(t){mix=Math.min(1,Math.max(0,(t-s)/600));mix=mix*mix*(3-2*mix);drawOver();if(t-s<600)requestAnimationFrame(g);else{mix=1;drawOver()}})(s)}
+function head(){var A=shownAlbum,v=A.versions,p=v[0],q=v[v.length-1],d=Math.round((q.lufs-p.lufs)*10)/10,F=MET[mt].fmt,T=A.title;
+  $('vt').textContent=v.length<2?T+', '+p.year:mt==='lufs'?T+(Math.abs(d)<.05?': no louder since ':': '+Math.abs(d).toFixed(1)+' dB '+(d>0?'louder':'quieter')+' since ')+p.year+'.':
+    mt==='gap'?T+': the gap went from '+F(p.gap)+' to '+F(q.gap)+' dB.':mt==='near'?T+': from '+F(p.near)+' to '+F(q.near)+' near the peak.':T+': range went from '+F(p.lra)+' to '+F(q.lra)+' LU.'}
 function reveal(){if(reduce){prog=1;drawOver();return}var s=performance.now();(function g(t){prog=Math.min(1,Math.max(0,(t-s)/1900));prog=1-Math.pow(1-prog,2);drawOver();if(t-s<1900)requestAnimationFrame(g);else{prog=1;drawOver()}})(s)}
 function near(ev){var r=ov.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,b=null,d=900;pts.forEach(function(p){var q=(p[0]-px)*(p[0]-px)+(p[1]-py)*(p[1]-py);if(p[2].fake)q+=60;if(q<d){d=q;b=p}});return b}
 ov.addEventListener('pointermove',function(ev){var b=near(ev),t=$('tip');if((b&&b[2])!==hov){hov=b?b[2]:null;drawOver()}
-  if(b){t.innerHTML='<b>'+esc(b[2].title)+'</b>'+(b[2].artist?esc(b[2].artist)+'<br>':'')+b[3].year+' '+b[3].type+', '+f(b[3].lufs)+' LUFS'+(b[3].rip==='unchecked'?'<br>No rip log':'');t.style.opacity=1;t.style.left=Math.min(ov.clientWidth-t.offsetWidth-8,b[0]+16)+'px';t.style.top=Math.max(4,b[1]-t.offsetHeight-12)+'px'}else t.style.opacity=0});
+  if(b){t.innerHTML='<b>'+esc(b[2].title)+'</b>'+(b[2].artist?esc(b[2].artist)+'<br>':'')+b[3].year+' '+b[3].type+'<br>'+MET[mt].name+': '+MET[mt].fmt(b[3][mt])+(mt==='near'?'':' '+MET[mt].unit)+(b[3].rip==='unchecked'?'<br>No rip log':'');t.style.opacity=1;t.style.left=Math.min(ov.clientWidth-t.offsetWidth-8,b[0]+16)+'px';t.style.top=Math.max(4,b[1]-t.offsetHeight-12)+'px'}else t.style.opacity=0});
 ov.addEventListener('pointerleave',function(){hov=null;$('tip').style.opacity=0;drawOver()});
 ov.addEventListener('click',function(ev){var b=near(ev);if(b&&!b[2].fake)open_(b[2],true)});
 
 /* album pages */
 var vb,shownAlbum;
-function list(){var h=real.filter(match),u=$('list');u.innerHTML='';h.slice(0,12).forEach(function(a){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=a.title+', '+a.artist;b.setAttribute('aria-pressed',String(a===picked));b.onclick=function(){open_(a,true)};li.appendChild(b);u.appendChild(li)});
-  if(!h.length)u.innerHTML='<li>No album matches that yet.</li>';else if(h.length>12){var m=document.createElement('li');m.textContent='and '+(h.length-12)+' more. Keep typing to narrow it down.';u.appendChild(m)}}
+var shown=24;
+/* a small cover, or the title on a plain tile when there is none */
+function art(a){return a.thumb?'<span class="art"><img src="data/'+esc(a.thumb)+'" alt="" width="320" height="320" loading="lazy"></span>':'<span class="art tile" aria-hidden="true">'+esc(a.title)+'</span>'}
+function list(){var h=real.filter(match),u=$('list');u.innerHTML='';h.slice(0,shown).forEach(function(a){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.innerHTML=art(a)+'<b>'+esc(a.title)+'</b><span>'+esc(a.artist)+'</span>';b.setAttribute('aria-pressed',String(a===picked));b.onclick=function(){open_(a,true)};li.appendChild(b);u.appendChild(li)});
+  [].forEach.call(u.querySelectorAll('img'),function(m){m.onerror=function(){var s=m.parentNode;s.className='art tile';s.textContent=s.parentNode.querySelector('b').textContent}});
+  $('none').textContent=h.length?'':'No album matches that yet.';$('more').hidden=h.length<=shown;$('more').textContent='Show more albums ('+(h.length-shown)+' left)'}
+$('more').addEventListener('click',function(){var n=shown;shown+=48;list();var b=$('list').children[n];if(b)b.firstChild.focus()});
 function open_(a,go){picked=a;list();return load(a).then(function(A){
-  var v=A.versions,p=v[0],q=v[v.length-1],d=Math.round((q.lufs-p.lufs)*10)/10;
-  $('vt').textContent=v.length<2?A.title+', '+p.year:A.title+(Math.abs(d)<.05?': no louder since ':': '+Math.abs(d).toFixed(1)+' dB '+(d>0?'louder':'quieter')+' since ')+p.year+'.';
+  var v=A.versions,p=v[0];shownAlbum=A;head();
+  $('va').innerHTML=art(a);
   $('vp').textContent=A.artist+'. '+(v.length>1?'The outline is the '+p.year+' edition. ':'')+'Pick an edition under the chart to compare.';
-  v.forEach(function(e,i){var m=A.raw.versions.filter(function(w){return w.year===e.year&&w.label===e.label})[0];e.near=(m.metrics.near_peak_pct||0).toFixed(2)+'%';e.curve=m.curve});shownAlbum=A;lines();files(A);
-  $('tb').innerHTML=v.map(function(e){return '<tr><th scope="row">'+esc(e.label)+'</th><td>'+esc(e.catalog||'None')+'</td><td class="n">'+f(e.lufs)+'</td><td class="n">'+e.gap.toFixed(1)+'</td><td class="n">'+e.lra.toFixed(1)+'</td><td class="n">'+e.near+'</td><td>'+esc(e.rip)+'</td></tr>'}).join('');
+  v.forEach(function(e,i){var m=A.raw.versions.filter(function(w){return w.year===e.year&&w.label===e.label})[0];e.curve=m.curve});shownAlbum=A;lines();files(A);
+  $('tb').innerHTML=v.map(function(e){return '<tr><th scope="row">'+esc(e.label)+'</th><td>'+esc(e.catalog||'None')+'</td><td class="n">'+f(e.lufs)+'</td><td class="n">'+e.gap.toFixed(1)+'</td><td class="n">'+e.lra.toFixed(1)+'</td><td class="n">'+(e.near<.005&&e.near>0?'under 0.01%':e.near.toFixed(2)+'%')+'</td><td class="n">'+e.over+' of '+e.count+'</td><td>'+esc(e.rip)+'</td></tr>'}).join('');
   vb.album(A);vb.show(v.length-1,{outline:1});if(go)history.replaceState(null,'','#'+a.id);if(go)$('album').scrollIntoView({behavior:reduce?'auto':'smooth'})})}
 
 
@@ -101,8 +125,8 @@ summary().then(function(d){
   $('note').textContent=held?held+(held===1?' album is':' albums are')+' held back while the source is checked.':'';
   $('ramp').style.background='linear-gradient(90deg,'+[-18,-15,-12,-9,-7,-5].map(function(l){return css(l)}).join()+')';
   return ready().then(function(){
-    vb=Bars($('view'),0);var want=real.filter(function(a){return '#'+a.id===location.hash})[0];open_(want||real[0]).then(function(){if(want)$('album').scrollIntoView()});
-    $('q').addEventListener('input',function(){list();drawOver()});
+    shown=24;vb=Bars($('view'),0);var want=real.filter(function(a){return '#'+a.id===location.hash})[0];open_(want||real[0]).then(function(){if(want)$('album').scrollIntoView()});
+    $('q').addEventListener('input',function(){list();drawOver()});chooser([].slice.call(document.querySelectorAll('.meas')),'lufs',measure);
     if(/[?&]demo/.test(location.search)||window.UTE_DEMO){$('demo').hidden=false;[[0,'Real only'],[50,'50'],[500,'500']].forEach(function(z,i){var b=document.createElement('button');b.type='button';b.textContent=z[1];b.setAttribute('aria-pressed',String(!i));b.onclick=function(){all=real.concat(z[0]?fake(Math.round(z[0]*1.12)).slice(0,z[0]):[]);[].forEach.call(b.parentNode.children,function(c){c.setAttribute('aria-pressed',String(c===b))});$('note').textContent=z[0]?'The thin lines are made up, to test the chart. The named lines are real.':'';reveal()};$('demo').lastChild.appendChild(b)})}
     drawOver();new IntersectionObserver(function(es,io){if(es[0].isIntersecting){io.disconnect();reveal()}},{threshold:.2}).observe(ov);
     addEventListener('resize',function(){vb.size();drawOver();lines()})})})
