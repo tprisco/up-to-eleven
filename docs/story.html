@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The story. Up to Eleven?</title>
+<meta name="description" content="Scroll through how one album changed each time it was reissued, song by song.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<main>
+<section id="story" aria-label="How one album changed across its editions">
+<div class="stage">
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html" aria-current="page">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html" aria-current="page">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></div></details></header>
+<div class="ceil">0 dB, the most a CD can hold</div>
+<div class="who"><select id="who" aria-label="Choose the album this story is about"></select></div>
+<div class="chart" id="main"></div>
+<div id="says"></div>
+</div>
+<div class="track" id="track"></div>
+</section>
+<section class="sec">
+<h2 id="tt"></h2>
+<p class="lead" id="study">A <a href="https://aes2.org/publications/elibrary-page/?id=17085">2014 study by Emmanuel Deruty and Damien Tardieu</a> found that mainstream music grew louder and its transients less distinct, while the contrast between loud and soft passages was left almost alone. We’re adding albums to see how far that holds for reissues.</p>
+<h3 style="margin-top:52px">See the same story for</h3>
+<ul class="list" id="others"></ul>
+<div class="acts"><a class="go" href="albums.html">Explore the albums</a><a href="method.html">How we measure</a></div>
+</section>
+</main>
+<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+<script src="site.js"></script>
+<script>
+(function(){
+function db(x){x=Math.abs(x);return (Math.abs(x-Math.round(x))<.16&&x>=1?String(Math.round(x)):x.toFixed(1))+(x.toFixed(1)==='1.0'?' decibel':' decibels')}
+function n1(x){return Math.abs(x).toFixed(1)+' dB'}
+function q(s){return '\u201c'+s+'\u201d'}
+function kind(v,i){return kindOf(v,i).replace(/^(Remaster|Remix|Vinyl|Reissue|Original)/,function(m){return m.toLowerCase()})}
+/* Every sentence below comes from the measurements. Nothing is written per album. */
+function tell(A){
+  var V=A.versions,L=V.length-1,o=V[0],z=V[L],T=A.title,N=A.songs.length,S=[],loud=0,i;
+  V.forEach(function(v,k){if(v.lufs>V[loud].lufs)loud=k});
+  var up=z.tracks.filter(function(t,k){return t-o.tracks[k]>=.1}).length,net=z.lufs-o.lufs;
+  S.push({h:L===0?T+', '+o.year+'.':Math.abs(net)<.5?T+' barely changed.':T+' got '+db(net)+(net>0?' louder.':' quieter.'),
+    p:'Each bar is a song from '+o.year+'. Taller and brighter means louder.'+(L?' By '+z.year+', '+(up===N?'every one':up===0?'none':up+' of the '+N)+(up===0?' of them were louder.':' had been turned up.'):''),e:0,o:{}});
+  var mid=[];for(i=1;i<=L;i++)mid.push(i);
+  if(mid.length>5)mid=mid.slice().sort(function(a,b){return Math.abs(V[b].lufs-V[b-1].lufs)-Math.abs(V[a].lufs-V[a-1].lufs)}).filter(function(k,x){return x<4||k===L}).slice(0,5).sort(function(a,b){return a-b});
+  mid.forEach(function(k,x){var v=V[k],w=V[k-1],d=v.lufs-w.lufs,df=v.tracks.map(function(t,m){return t-w.tracks[m]}),K=kind(v,k),h,p,first=x===0,m;
+    if(d>=3)h=(first?'Along came the ':'Then came the ')+v.year+' '+K+'.';
+    else if(d>=.3)h='It crept up in '+v.year+'.';
+    else if(d>-.3)h=v.year+' left it alone.';
+    else h=S[S.length-1].dn?'And quieter again.':(first?'First, it got ':'Then it got ')+(d>-1.5?'a little ':'')+'quieter.';
+    var hi=df.filter(function(t){return t>=.1}).length,lo=df.filter(function(t){return t<=-.1}).length;
+    if(d>=.3){var fo=v.tracks.map(function(t,c){return t-o.tracks[c]});m=fo.indexOf(Math.max.apply(null,fo));p='The '+v.year+' '+K+' turned '+(hi===N?'every song':hi+' of '+N+' songs')+' up. '+q(A.songs[m])+' moved the most, '+n1(fo[m])+' above '+o.year+'.'}
+    else if(d>-.3)p='The '+v.year+' '+K+' is within '+n1(Math.max(.1,Math.abs(d)))+' of the '+w.year+' edition.';
+    else p='The '+v.year+' '+K+' turned '+(lo===N?'every song':lo+' of '+N+' songs')+' down, by '+n1(d)+' on average.';
+    if(/remix/i.test(K))p+=' It is a remix, so the mix changed as well as the mastering.';
+    if(k===L&&L>1&&k!==loud&&v.lufs-o.lufs>=.5)p+=' It is still '+n1(v.lufs-o.lufs)+' louder than '+o.year+'.';
+    if(first)p+=' The outline shows '+o.year+'.';
+    S.push({h:h,p:p,e:k,o:{outline:1},dn:d<=-.3})});
+  var g=V[loud],shut=o.gap-g.gap;
+  if(loud>0&&shut>=1.5){var pk=Math.abs(o.peak);S.push({h:'The ceiling never moved.',p:(pk<=1?'The '+o.year+' peaks '+(pk<.05?'already touched it':'came within '+n1(pk)+' of it')+'. ':'')+'Getting louder meant closing the gap between the average and the peaks.',e:loud,o:{gap:loud},half:1})}
+  if(loud>0&&N>2){var a=g.tracks.indexOf(Math.min.apply(null,g.tracks)),b=g.tracks.indexOf(Math.max.apply(null,g.tracks)),d0=o.tracks[b]-o.tracks[a],d1=g.tracks[b]-g.tracks[a];
+    if(a!==b&&o.tracks[a]===Math.min.apply(null,o.tracks)&&d0>=1){var kept=d1>=d0-.3;
+      S.push({h:kept?'The quiet song is still the quiet song.':'The quiet song moved closer.',p:q(A.songs[a])+' was '+n1(d0)+' below '+q(A.songs[b])+' in '+o.year+' and '+n1(d1)+' below in '+g.year+'.'+(kept&&shut>=1.5&&g.lra>=o.lra-.5?' What shrank was the short peaks, not the contrast between songs.':''),e:loud,o:{outline:1,hot:[a,b]}})}}
+  return S}
+var D,B,St=[],says=[],step=-1,box=$('says');
+function on(){if(!St.length)return;var r=$('story').getBoundingClientRect(),i=Math.max(0,Math.min(St.length-1,Math.floor(-r.top/(r.height-innerHeight)*St.length)));if(i===step)return;step=i;says.forEach(function(e,k){e.classList.toggle('on',k===i);e.setAttribute('aria-hidden',String(k!==i))});B.show(St[i].e,St[i].o)}
+/* long titles and very loud records leave less room, so the headline shrinks until it fits
+   above the bars. If there is still no room, the text moves onto a dark plate low in the bars, clear of their tops */
+function fitAll(){says.forEach(function(e,i){var h=e.children[0],p=e.children[1];h.style.fontSize='';e.classList.remove('low');var lim=B.top(St[i].e)-12,z=parseFloat(getComputedStyle(h).fontSize),g=0;
+  while(e.offsetTop+e.offsetHeight>lim&&z>(innerWidth<760?21:26)&&g++<40){z*=.94;h.style.fontSize=z+'px'}if(e.offsetTop+e.offsetHeight>lim){h.style.fontSize='';e.classList.add('low')}})}
+function play(a,jump){return load(a).then(function(A){
+  A.versions.forEach(function(v){var m=A.raw.versions.filter(function(w){return w.year===v.year&&w.label===v.label})[0];v.peak=m.metrics.peak});
+  St=tell(A);step=-1;box.innerHTML=St.map(function(s,i){var t=i?'h2':'h1';return '<div class="say'+(s.half?' half':'')+'"><'+t+'>'+esc(s.h)+'</'+t+'><p>'+esc(s.p)+'</p></div>'}).join('');says=[].slice.call(box.children);
+  $('track').style.height=(St.length*95)+'vh';$('who').value=a.id;document.title=St[0].h.replace(/\.$/,'')+'. Up to Eleven?';B.album(A);fitAll();
+  $('others').innerHTML=D.live.filter(function(b){return b!==a&&b.editions.length>1}).slice(0,12).map(function(b){return '<li><a href="#'+esc(b.id)+'">'+esc(b.title)+', '+esc(b.artist)+'</a></li>'}).join('');
+  if(jump)scrollTo(0,0);on()})}
+function wanted(){var id=decodeURIComponent(location.hash.slice(1));return D.live.filter(function(a){return a.id===id})[0]||D.first}
+summary().then(function(d){D=d;var n=d.live.length,w=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][n]||n;
+  $('tt').textContent=n===1?'One album can\u2019t prove a trend.':n<30?w+' albums can\u2019t prove a trend.':n+' albums and counting.';
+  $('who').innerHTML=d.live.filter(function(a){return a.editions.length>1}).sort(function(a,b){return a.title.localeCompare(b.title)}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.title)+'</option>'}).join('');
+  return ready()}).then(function(){B=Bars($('main'),64);return play(wanted())}).then(function(){
+  $('who').addEventListener('change',function(){location.hash=this.value});addEventListener('hashchange',function(){play(wanted(),1)});
+  addEventListener('scroll',on,{passive:true});addEventListener('resize',function(){B.size();fitAll()})})
+.catch(function(){box.innerHTML='<div class="say on"><h1>The story could not be loaded.</h1><p>Please reload the page.</p></div>'});
+})();
+</script>
+</body>
+</html>

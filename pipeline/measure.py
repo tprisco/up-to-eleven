@@ -26,15 +26,16 @@ import numpy as np
 
 try:
     import soundfile as sf
-    from scipy.signal import lfilter
+    from scipy.signal import lfilter, resample_poly
 except ImportError:
     sys.exit("Missing packages. Run: pip install -r pipeline/requirements.txt")
 
 SCHEMA = 1
-TOOL = "up-to-eleven measure.py 1"
+TOOL = "up-to-eleven measure.py 3"
 BIN_S = 0.1            # all gating blocks are built from 100 ms bins
 CURVE_POINTS = 100     # points in the album loudness curve
 CLIP_LEVEL = 0.999     # samples at or above this count as clipped
+NEAR_DB = 1.0          # "near peak" means within this many dB of the track's own highest peak
 AUDIO_EXT = {".flac", ".wav", ".aif", ".aiff", ".mp3"}
 
 
@@ -47,7 +48,7 @@ def k_filters(fs):
              [1, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0])
     f0, Q = 38.13547087602444, 0.5003270373238773
     K = math.tan(math.pi * f0 / fs); a0 = 1 + K / Q + K * K
-    hp = ([1 / a0, -2 / a0, 1 / a0], [1, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0])
+    hp = ([1.0, -2.0, 1.0], [1, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0])   # BS.1770 numerator, not divided by a0
     return shelf, hp
 
 
@@ -127,6 +128,16 @@ def curve(bins, B):
     return [round(float(v), 1) for v in np.interp(xi, xs, st)]
 
 
+def true_peak(x, fs):
+    """Highest absolute value after 4x oversampling (ITU-R BS.1770 Annex 2), never below the sample peak.
+    Up to 48 kHz the signal is oversampled; above that the sample peak is used."""
+    peak = float(np.abs(x).max()) if x.size else 0.0
+    if fs > 48000 or not x.size:
+        return peak
+    tp = max(float(np.abs(resample_poly(x[:, c], 4, 1)).max()) for c in range(x.shape[1]))
+    return max(tp, peak)
+
+
 # ---------- Files ----------
 def natural_key(p):
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", p.name)]
@@ -174,7 +185,7 @@ def title_of(path, info):
 # ---------- Measurement ----------
 def measure_folder(folder):
     tracks = find_tracks(folder)
-    fs0 = None; album_bins = None; stats = {"peak": 0.0, "sumsq": 0.0, "clip": 0, "n": 0}
+    fs0 = None; album_bins = None; stats = {"peak": 0.0, "sumsq": 0.0, "clip": 0, "n": 0, "near": 0, "tp": 0.0}
     out = []
     for i, p in enumerate(tracks, 1):
         with sf.SoundFile(str(p)) as f:
@@ -194,18 +205,24 @@ def measure_folder(folder):
         tb = Binner(fs); tb.add(e); album_bins.add(e)
         ax = np.abs(x); peak = float(ax.max()) if ax.size else 0.0
         sumsq = float((x * x).sum()); clip = int((ax >= CLIP_LEVEL).sum()); n = x.size
-        stats["peak"] = max(stats["peak"], peak); stats["sumsq"] += sumsq; stats["clip"] += clip; stats["n"] += n
+        near = int((ax >= peak * 10 ** (-NEAR_DB / 20)).sum()) if peak > 0 else 0
+        tp = true_peak(x, fs)
+        stats["peak"] = max(stats["peak"], peak); stats["sumsq"] += sumsq; stats["clip"] += clip; stats["n"] += n; stats["near"] += near; stats["tp"] = max(stats["tp"], tp)
         b = tb.bins(); B = tb.B
         peak_db = 20 * math.log10(peak + 1e-12); rms_db = 10 * math.log10(sumsq / max(n, 1) + 1e-20)
         out.append({"n": i, "file": p.name, "title": title_of(p, meta), "seconds": round(x.shape[0] / fs, 1),
                     "lufs": r1(integrated(b, B)), "lra": r1(loudness_range(b, B)),
                     "crest": r1(peak_db - rms_db), "peak": r1(peak_db),
-                    "clip_pct": round(100 * clip / max(n, 1), 3)})
+                    "true_peak": r1(20 * math.log10(tp + 1e-12)),
+                    "clip_pct": round(100 * clip / max(n, 1), 3),
+                    "near_peak_pct": round(100 * near / max(n, 1), 4)})
         print(f"  {i:2d}  {out[-1]['title'][:34]:34s} {fmt(out[-1]['lufs']):>7} LUFS  LRA {fmt(out[-1]['lra']):>5}  crest {out[-1]['crest']:>5}")
     b = album_bins.bins(); B = album_bins.B
     peak_db = 20 * math.log10(stats["peak"] + 1e-12); rms_db = 10 * math.log10(stats["sumsq"] / max(stats["n"], 1) + 1e-20)
     metrics = {"lufs": r1(integrated(b, B)), "lra": r1(loudness_range(b, B)), "crest": r1(peak_db - rms_db),
-               "peak": r1(peak_db), "clip_pct": round(100 * stats["clip"] / max(stats["n"], 1), 3)}
+               "peak": r1(peak_db), "true_peak": r1(20 * math.log10(stats["tp"] + 1e-12)),
+               "clip_pct": round(100 * stats["clip"] / max(stats["n"], 1), 3),
+               "near_peak_pct": round(100 * stats["near"] / max(stats["n"], 1), 4)}
     return {"sample_rate": fs0, "seconds": round(sum(t["seconds"] for t in out), 1), "metrics": metrics,
             "curve": curve(b, B), "tracks": out}
 
@@ -273,7 +290,7 @@ def update_data(args, result, log):
 
 # ---------- Validation ----------
 def check(data_dir):
-    data = Path(data_dir); problems = []
+    data = Path(data_dir); problems = []; notes = []
     idx = load_json(data / "index.json", None)
     if idx is None:
         sys.exit(f"{data / 'index.json'} not found")
@@ -293,7 +310,11 @@ def check(data_dir):
             c = v.get("curve") or []
             if len(c) != CURVE_POINTS or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in c): problems.append(f"{tag}: curve should be {CURVE_POINTS} numbers")
             if not v.get("tracks"): problems.append(f"{tag}: no tracks")
-            if not v.get("catalog"): problems.append(f"{tag}: no catalog number (allowed, but the pressing is then unverified)")
+            tv = re.search(r"(\d+)\s*$", v.get("tool") or "")
+            if not tv or int(tv.group(1)) < 3: notes.append(f"{tag}: measured with an older version of the script, whose loudness reads about 0.04 LU low. Re-run ./add to update it.")
+            if "near_peak_pct" not in m: notes.append(f"{tag}: measured with an older version of the script. Re-run it to add the near-peak figure.")
+            if not v.get("catalog"): notes.append(f"{tag}: no catalog number, so the pressing is unverified")
+    for nt in notes: print("  note:", nt)
     for pr in problems: print("  -", pr)
     print(f"Checked {len(idx['albums'])} albums: {'no problems' if not problems else str(len(problems)) + ' problem(s)'}")
     return not problems
@@ -365,7 +386,7 @@ def main():
         aid = slug(f"{artist}-{title}")
     if aid and (Path(args.data_dir) / "albums" / f"{slug(aid)}.json").exists():
         existing = load_json(Path(args.data_dir) / "albums" / f"{slug(aid)}.json", {})
-        artist = artist or existing.get("artist"); title = title or existing.get("title")
+        artist = existing.get("artist") or artist; title = existing.get("title") or title  # an existing album keeps its own name
     if not existing:
         artist = artist or ask("Artist"); title = title or ask("Album title")
         aid = aid or slug(f"{artist}-{title}")
@@ -373,7 +394,7 @@ def main():
     args.album_id = slug(aid); args.artist = artist; args.title = title
     args.year = int(pick(args.year, "year") or ask("Release year of THIS pressing", cue.get("pressing_year_guess")))
     args.label = pick(args.label, "label") or ask('Short name for this pressing (for example "Early CD" or "2011 Remaster")')
-    args.catalog = pick(args.catalog, "catalog") or ask("Catalog number printed on the disc or case (Enter to skip)", "") or ""
+    args.catalog = pick(args.catalog, "catalog") or (ask("Catalog number printed on the disc or case (Enter to skip)", "") if sys.stdin.isatty() else "") or ""
     args.barcode = pick(args.barcode, "barcode", cue.get("barcode")) or ""
     args.note = pick(args.note, "note") or ""
     cov = args.cover or saved.get("cover")
@@ -386,7 +407,7 @@ def main():
     print(f"\n{artist} - {title} ({args.year} {args.label})\nMeasuring {folder}")
     result = measure_folder(folder); log = read_log(folder)
     m = result["metrics"]
-    print(f"\nAlbum: {fmt(m['lufs'])} LUFS, LRA {fmt(m['lra'])} LU, crest {fmt(m['crest'])} dB, peak {fmt(m['peak'])} dBFS, clipped {m['clip_pct']} %")
+    print(f"\nAlbum: {fmt(m['lufs'])} LUFS, LRA {fmt(m['lra'])} LU, crest {fmt(m['crest'])} dB, peak {fmt(m['peak'])} dBFS, true peak {fmt(m['true_peak'])} dBTP, clipped {m['clip_pct']} %, near peak (within 1 dB) {m['near_peak_pct']} %")
     print(f"Rip log: {log['ripper']}, AccurateRip: {log['accuraterip']}")
     if any(t["file"].lower().endswith(".mp3") for t in result["tracks"]):
         print("  WARNING: these are MP3s. MP3 is lossy, so the numbers are only good for testing. Do not publish them as real measurements.")

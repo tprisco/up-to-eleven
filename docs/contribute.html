@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contribute. Up to Eleven?</title>
+<meta name="description" content="Send a rip of a CD edition for the project to check, measure and publish.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html" aria-current="page">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="contribute.html" aria-current="page">Contribute</a><a href="about.html">About</a></div></details></header>
+<main>
+<section class="sec" style="padding-top:56px">
+<h1>Add an edition we don’t have</h1>
+<p class="lead">Send us your rip of a CD. We check it, measure it and publish the numbers.</p>
+<div class="two">
+<form class="form" id="form" novalidate>
+<label class="w">Artist and album<input id="aa" type="text" autocomplete="off" placeholder="Rush, Moving Pictures"></label>
+<label>Catalog number<input id="cat" type="text" autocomplete="off" placeholder="On the disc or spine"></label>
+<label>Barcode<input id="bar" type="text" inputmode="numeric" autocomplete="off" placeholder="Under the barcode"></label>
+<label class="w">Your email, optional<input id="em" type="email" autocomplete="email" placeholder="So we can tell you when it is added"></label>
+<label class="w">Your rip<input id="files" type="file" multiple accept=".flac,.wav,.aif,.aiff,.m4a,.mp3,.ogg,.jpg,.jpeg,.png,.webp,.log,.cue,.txt"><span class="soft" style="font-weight:400;font-size:16px;display:block;margin-top:8px">The audio files, the .log and the .cue, plus a photo of the disc if you can. Up to 1 GB each and 2 GB in total.</span></label>
+<p class="w" id="msg" role="status" style="margin:0"></p>
+<div class="w"><button class="go" id="send" type="submit">Send your rip</button></div>
+</form>
+<div style="margin-top:36px"><h2 style="font-size:26px">Rip it the standard way</h2>
+<ol class="steps"><li>Rip from the CD itself, not from streaming or MP3s.</li><li>Use XLD on a Mac or Exact Audio Copy on Windows.</li><li>Choose FLAC, one file per track. Turn on AccurateRip, the cue sheet and the log. Turn off normalization.</li><li>Look in the log for “All tracks accurately ripped.” If it is missing, clean the disc and try again. A rare pressing may not be in the database, so send it with a note.</li><li>Send the files as they are, without editing or converting them.</li></ol>
+<details><summary>XLD settings for Mac</summary><p>Open Preferences. Set the output format to FLAC and the ripper mode to XLD Secure Ripper. Turn on creating a cue sheet and saving a log file. Insert the disc, choose Open Disc, then Extract. Menu names can differ a little between versions.</p></details>
+<details><summary>Exact Audio Copy settings for Windows</summary><p>Run the configuration wizard, then open Drive Options and choose secure mode with the features your drive supports. Insert a popular CD first so AccurateRip can find your drive’s read offset. Choose FLAC as the compression format. Use Action, then Test &amp; Copy Selected Tracks, then Create CUE Sheet. Save the log. Menu names can differ a little between versions.</p></details></div>
+</div></section>
+</main>
+<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+
+<script>const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxupbbvY7vLxb11lFEKKpo9IX9JhPQQxg1rcN1tLJTKnqiB4J3n9rcVDFU9hyAzZu-www/exec';
+const MAX_FILE = 1024 * 1024 * 1024;
+const MAX_TOTAL = 2 * 1024 * 1024 * 1024;
+const MAX_FILES = 40;
+const CHUNK = 8 * 1024 * 1024;
+const AUDIO_EXT = ['flac', 'wav', 'aif', 'aiff', 'm4a', 'mp3', 'ogg'];
+const OK_EXT = AUDIO_EXT.concat(['jpg', 'jpeg', 'png', 'webp', 'log', 'cue', 'txt']);
+async function callScript(payload) {
+  const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error || 'Could not send.');
+  return out;
+}
+async function putChunk(url, blob, a, b, total) {
+  for (let n = 1; n <= 4; n++) {
+    try { const r = await fetch(url, { method: 'PUT', headers: { 'Content-Range': 'bytes ' + a + '-' + b + '/' + total }, body: blob }); if ([200, 201, 308].indexOf(r.status) > -1) return; throw new Error('Upload error ' + r.status); }
+    catch (e) { if (n === 4) throw new Error('The upload was interrupted. Please check your connection and try again.'); await new Promise((ok) => setTimeout(ok, 1000 * n)); }
+  }
+}
+
+
+(function(){
+const $=(i)=>document.getElementById(i);let busy=false;
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'w err':'w'};
+$('form').addEventListener('submit',async(ev)=>{ev.preventDefault();if(busy)return;
+ const aa=$('aa').value,cat=$('cat').value,bar=$('bar').value,email=$('em').value.trim(),files=Array.from($('files').files);
+ if(!aa.trim()&&!cat.trim()&&!bar.trim())return say('Please give an album, a catalog number or a barcode.',1);
+ if(email&&!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email))return say('That email address does not look right.',1);
+ if(!files.length)return say('Please attach your rip: the audio files and the .log file.',1);
+ if(files.length>MAX_FILES)return say('Too many files. The limit is '+MAX_FILES+'.',1);
+ const ext=(n)=>(n.split('.').pop()||'').toLowerCase();let total=0;
+ for(const f of files){if(OK_EXT.indexOf(ext(f.name))===-1)return say(f.name+' is not an accepted type. Use FLAC, WAV, AIFF, M4A, MP3 or OGG audio, a .log, .cue or .txt file, or a JPG, PNG or WEBP photo.',1);if(f.size>MAX_FILE)return say(f.name+' is too large. The limit is 1 GB per file.',1);total+=f.size}
+ if(!files.some((f)=>AUDIO_EXT.indexOf(ext(f.name))>-1))return say('Please include the audio files from your rip.',1);
+ if(!files.some((f)=>ext(f.name)==='log'))return say('Please include the rip log (.log) so we can check the rip.',1);
+ if(total>MAX_TOTAL)return say('These files add up to more than 2 GB. Send fewer files at once.',1);
+ busy=true;$('send').disabled=true;say('Starting...');
+ try{const origin=window.location.origin;
+  const start=await callScript({action:'start',origin:origin,artist_album:aa,catalog:cat,barcode:bar,email:email,website:'',files:files.map((f)=>({name:f.name,size:f.size}))});let sent=0;
+  for(let i=0;i<files.length;i++)for(let off=0;off<files[i].size;off+=CHUNK){const end=Math.min(off+CHUNK,files[i].size);await putChunk(start.uploads[i].url,files[i].slice(off,end),off,end-1,files[i].size);sent+=end-off;say('Uploading file '+(i+1)+' of '+files.length+': '+Math.round(sent/total*100)+'%')}
+  say('Checking the files...');await callScript({action:'finish',origin:origin,id:start.id});
+  $('form').innerHTML='<p class="w lead" role="status"><strong>Thanks, we received it.</strong> If you gave an email, we will write when it is published.</p>';
+ }catch(e){say((e&&e.message)||'Something went wrong. Please try again.',1);busy=false;$('send').disabled=false}
+});
+})();
+</script>
+</body>
+</html>

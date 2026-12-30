@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method. Up to Eleven?</title>
+<meta name="description" content="How each CD edition is acquired, ripped, measured and checked against broadcast loudness standards.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html" aria-current="page">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html" aria-current="page">Method</a><a href="check.html">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></div></details></header>
+<main>
+<section class="sec" style="padding-top:56px">
+<h1>How every edition is measured</h1>
+<p class="lead">We measure differences in the sound itself, not what listeners prefer. The results show what changed between editions, not which one is better.</p>
+<dl class="facts">
+<div><dt>Acquire and match</dt><dd>Each CD is bought secondhand and matched to a specific pressing by catalog number and barcode, using public release records.</dd></div>
+<div><dt>Rip</dt><dd>Each disc is ripped to a lossless file. AccurateRip then compares the copy with other people’s copies of the same disc. The album pages show that result, including when there is no log.</dd></div>
+<div><dt>Measure</dt><dd>An open-source Python pipeline measures every song with the same settings, following ITU-R BS.1770 and EBU Tech 3341 and 3342.</dd></div>
+<div><dt>Compare</dt><dd>Songs are paired by title across editions, so each song is compared with itself. Bonus tracks that only appear on one edition are left out of the song charts.</dd></div>
+</dl></section>
+<section class="sec"><h2>What the numbers mean</h2>
+<dl class="facts">
+<div><dt>Loudness</dt><dd>How loud a song or disc is on average, in LUFS. Zero is the digital limit, so −8 is louder than −13. One unit is the same size as one decibel.</dd></div>
+<div><dt>Average to peak</dt><dd>The distance in decibels from the average up to the highest peak. When a record is pushed louder, this gap closes.</dd></div>
+<div><dt>Loudness range</dt><dd>How far the music moves between its quiet and loud passages, in LU.</dd></div>
+<div><dt>Samples near peak</dt><dd>The share of the audio within 1 dB of the loudest peak. A high share suggests a limiter is holding the peaks flat.</dd></div>
+</dl></section>
+<section class="sec" id="tests" hidden><h2 id="th"></h2><p class="lead" id="tp"></p>
+<details><summary>See every test</summary><div class="tw"><table><thead><tr><th>Test</th><th>What it checks</th><th class="n">Sample rate</th><th class="n">Measured</th><th class="n">Correct answer</th><th class="n">Allowed error</th><th>Result</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+<h3 style="margin-top:40px" id="nh"></h3><ul class="steps" id="nt"></ul></section>
+</main>
+<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+<script src="site.js"></script>
+<script>
+getJSON('validation.json').then(function(v){var R=v.results,ok=R.filter(function(r){return r.pass}).length;if(!R.length)return;
+$('th').textContent='Checked against the standards';$('tp').textContent='We test the measuring code with signals the EBU defines, where the right answer is known. '+ok+' of '+R.length+' checks passed.';
+$('tb').innerHTML=R.map(function(r){var n=function(x){return typeof x==='number'?x.toFixed(1).replace('-','\u2212'):esc(x==null?'':x)};return '<tr><th scope="row">EBU Tech '+esc(r.case.replace(' #',', case '))+'</th><td>'+esc(r.check)+'</td><td class="n">'+(r.sample_rate/1000)+' kHz</td><td class="n">'+(typeof r.measured==='number'?r.measured.toFixed(2).replace('-','\u2212'):esc(r.measured))+'</td><td class="n">'+n(r.expected)+'</td><td class="n">'+n(r.allowed_low)+' to +'+n(r.allowed_high)+'</td><td>'+(r.pass?'Pass':'Fail')+'</td></tr>'}).join('');
+var N=v.not_tested||[];if(N.length){$('nh').textContent='Not covered by these tests';$('nt').innerHTML=N.map(function(t){return '<li>'+esc(typeof t==='string'?t.charAt(0).toUpperCase()+t.slice(1):[t.case,t.reason||t.why||t.note].filter(Boolean).join(': '))+'</li>'}).join('')}
+$('tests').hidden=false}).catch(function(){});
+</script>
+</body>
+</html>

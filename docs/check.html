@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check your copy. Up to Eleven?</title>
+<meta name="description" content="Measure how loud a song from your own collection is, in your browser. Nothing is uploaded.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">Up to Eleven?</a><nav aria-label="Main"><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html" aria-current="page">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></nav><details class="menu"><summary>Menu</summary><div><a href="story.html">The story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html" aria-current="page">Check your copy</a><a href="contribute.html">Contribute</a><a href="about.html">About</a></div></details></header>
+<main>
+<section class="sec" style="padding-top:56px">
+<h1>How loud is your copy?</h1>
+<p class="lead">Choose a song from your own collection. It is measured inside your browser and never leaves your computer.</p>
+<div class="drop" id="drop"><label for="file">Drop an audio file here, or choose one</label><input id="file" type="file" accept="audio/*,.flac"><p class="soft">WAV or FLAC from a CD comes closest to our own measurements. MP3 files can read a little differently.</p></div>
+<p id="msg" role="status"></p>
+</section>
+<section class="sec" id="res" hidden style="padding-top:56px">
+<h2 id="rh"></h2><p id="rn" class="soft"></p>
+<ul class="rows" id="ruler" aria-label="Your song next to two editions we measured"></ul>
+<div class="nums" id="nums"></div>
+<h3 style="margin-top:52px">Loudness through the song</h3><canvas class="line" id="curve" role="img" aria-label="Line chart of loudness from the start to the end of your song"></canvas>
+<p class="soft">Your browser decodes the file at 44.1 kHz first, so results are close to ours but not identical.</p>
+<div class="acts"><a class="go" href="contribute.html">Contribute this edition</a><a href="method.html">What these numbers mean</a></div>
+</section>
+</main>
+<footer><p>Up to Eleven? is by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><p><a href="https://github.com/tprisco/up-to-eleven">Data and code on GitHub</a></p></footer>
+<script src="site.js"></script>
+<script>
+(function(){
+var meter={
+analyze(chs, fs) {
+  const kw = (x) => {
+    const sh = (() => { const G = 3.999843853973347, f0 = 1681.974450955533, Q = 0.7071752369554196; const K = Math.tan(Math.PI * f0 / fs), Vh = Math.pow(10, G / 20), Vb = Math.pow(Vh, 0.4996667741545416); const a0 = 1 + K / Q + K * K; return { b: [(Vh + Vb * K / Q + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0], a: [1, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0] }; })();
+    const hp = (() => { const f0 = 38.13547087602444, Q = 0.5003270373238773; const K = Math.tan(Math.PI * f0 / fs); const a0 = 1 + K / Q + K * K; return { b: [1, -2, 1], a: [1, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0] }; })();
+    const run = (inp, f) => { const out = new Float64Array(inp.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const b = f.b, a = f.a; for (let i = 0; i < inp.length; i++) { const x0 = inp[i]; const y0 = b[0] * x0 + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2; out[i] = y0; x2 = x1; x1 = x0; y2 = y1; y1 = y0; } return out; };
+    return run(run(x, sh), hp);
+  };
+  const n = chs[0].length;
+  const w = chs.map(kw);
+  // cumulative sums of squares, summed over channels
+  const cs = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) { let s = 0; for (let c = 0; c < w.length; c++) s += w[c][i] * w[c][i]; cs[i + 1] = cs[i] + s; }
+  const blocks = (win, hop) => { const W = Math.round(win * fs), H = Math.round(hop * fs); const out = []; for (let s = 0; s + W <= n; s += H) out.push((cs[s + W] - cs[s]) / W); return out; };
+  const lufs = (ms) => -0.691 + 10 * Math.log10(ms);
+  const mom = blocks(0.4, 0.1);
+  let integrated = -Infinity;
+  {
+    const abs = mom.filter((m) => lufs(m) > -70);
+    if (abs.length) { const mean = abs.reduce((a, b) => a + b, 0) / abs.length; const rel = lufs(mean) - 10; const g = abs.filter((m) => lufs(m) > rel); if (g.length) integrated = lufs(g.reduce((a, b) => a + b, 0) / g.length); }
+  }
+  const st = blocks(3, 1);
+  const stl = blocks(3, 0.1);
+  let lra = 0;
+  {
+    const abs = stl.filter((m) => lufs(m) > -70);
+    if (abs.length) { const mean = abs.reduce((a, b) => a + b, 0) / abs.length; const rel = lufs(mean) - 20; const g = abs.filter((m) => lufs(m) > rel).map(lufs).sort((a, b) => a - b); if (g.length > 1) { const p = (q) => g[Math.min(g.length - 1, Math.max(0, Math.round(q * (g.length - 1))))]; lra = p(0.95) - p(0.10); } }
+  }
+  let peak = 0, sumsq = 0, clip = 0, tot = 0;
+  for (let c = 0; c < chs.length; c++) { const x = chs[c]; for (let i = 0; i < n; i++) { const v = Math.abs(x[i]); if (v > peak) peak = v; sumsq += v * v; if (v >= 0.999) clip++; } tot += n; }
+  const rmsDb = 10 * Math.log10(sumsq / tot + 1e-20), peakDb = 20 * Math.log10(peak + 1e-12);
+  return { integrated: integrated, lra: lra, peakDb: peakDb, crest: peakDb - rmsDb, plr: peakDb - integrated, clipPct: 100 * clip / tot, short: st.map(lufs), seconds: n / fs };
+
+}
+};
+var last=null,ref=[];
+summary().then(function(d){return load(d.first)}).then(function(A){if(A)ref=[A.versions[0],A.versions[A.versions.length-1]].map(function(v){return [A.title+', '+v.year,'Whole album, our measurement',v.lufs]})}).catch(function(){});
+function row(r){var X=Math.max(0,Math.min(100,(r[2]+24)/24*100)).toFixed(2);return '<li><span><strong>'+esc(r[0])+'</strong><small>'+esc(r[1])+'</small></span><svg role="img" aria-label="'+f(r[2])+' LUFS"><line x1="0" x2="100%" y1="23" y2="23" stroke="#3A2831"/><line x1="0" x2="'+X+'%" y1="23" y2="23.01" stroke="'+css(r[2])+'" stroke-width="22"/><line x1="100%" x2="100%" y1="6" y2="40" stroke="#F6ECEE" stroke-width="4"/></svg><b>'+f(r[2])+'</b></li>'}
+function draw(){if(!last)return;var c=fit($('curve')),x=c[0],W=c[1],H=c[2]-26,s=last.short;function Y(l){return Math.max(0,Math.min(H,(-l)/36*H))}font(x,400,15);[0,-10,-20,-30].forEach(function(l){x.fillStyle=l?'#33232B':INK;x.fillRect(0,Y(l),W,l?1:4);x.fillStyle='#B5A3AB';x.fillText(l?f(l).replace('.0','')+' LUFS':'0, the ceiling',0,l?Y(l)-5:20)});
+  var n=Math.max(1,s.length);s.forEach(function(l,i){if(!isFinite(l))return;x.fillStyle=css(l);x.fillRect(i/n*W,Y(l),Math.max(1,W/n-(W/n>4?1:0)),H-Y(l))});x.fillStyle='#B5A3AB';x.fillText('Start',0,H+20);x.textAlign='right';x.fillText('End',W,H+20)}
+function show(r,name){last=r;if(!isFinite(r.integrated)){$('msg').textContent='That file is silent, so there is nothing to measure.';$('res').hidden=true;return}
+  $('msg').textContent='';$('res').hidden=false;var m=Math.floor(r.seconds/60),s=Math.round(r.seconds%60);if(s===60){m++;s=0}
+  $('rh').textContent='Your song averages '+f(r.integrated)+' LUFS.';$('rn').textContent=name+', '+m+':'+(s<10?'0':'')+s;
+  $('ruler').innerHTML=[['Your song',name,r.integrated]].concat(ref).map(row).join('');
+  $('nums').innerHTML=[['Average to peak',Math.abs(r.plr).toFixed(1),'dB','A smaller gap means flatter peaks.'],['Loudness range',r.lra.toFixed(1),'LU','The distance between quiet and loud passages.'],['Highest peak',f(r.peakDb),'dBFS','Zero is the ceiling.'],['Clipped samples',r.clipPct.toFixed(3),'%','The share sitting right at the ceiling.']].map(function(q){return '<div><strong>'+q[0]+'</strong><b>'+q[1]+' <small>'+q[2]+'</small></b><span>'+q[3]+'</span></div>'}).join('');
+  draw();$('res').scrollIntoView({behavior:reduce?'auto':'smooth'})}
+function go(file){if(!file)return;$('msg').textContent='Measuring '+file.name+'. A long song can take a few seconds.';
+  file.arrayBuffer().then(function(b){var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;return new AC(2,1,44100).decodeAudioData(b)}).then(function(b){return new Promise(function(ok){setTimeout(function(){ok(b)},30)})})
+  .then(function(b){var c=[];for(var i=0;i<Math.min(2,b.numberOfChannels);i++)c.push(b.getChannelData(i));show(meter.analyze(c,b.sampleRate),file.name)})
+  .catch(function(){$('res').hidden=true;$('msg').textContent='Your browser could not read that file. Try a WAV, FLAC, MP3 or M4A.'})}
+$('file').addEventListener('change',function(){go(this.files[0])});
+var d=$('drop');['dragenter','dragover'].forEach(function(e){d.addEventListener(e,function(v){v.preventDefault();d.classList.add('over2')})});['dragleave','drop'].forEach(function(e){d.addEventListener(e,function(v){v.preventDefault();d.classList.remove('over2')})});
+d.addEventListener('drop',function(v){go(v.dataTransfer.files[0])});['dragover','drop'].forEach(function(e){addEventListener(e,function(v){v.preventDefault()})});
+addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>
