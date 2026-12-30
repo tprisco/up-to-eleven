@@ -1,11 +1,11 @@
 {
  "schema": 1,
  "tool": "up-to-eleven measure.py 3",
- "run_at": "2026-12-04T21:12:35Z",
+ "run_at": "2026-12-04T21:22:18Z",
  "environment": {
-  "python": "3.13.18",
-  "numpy": "2.5.3",
-  "scipy": "1.18.1"
+  "python": "3.12.2",
+  "numpy": "1.26.4",
+  "scipy": "1.13.1"
  },
  "standards": [
   "ITU-R BS.1770-4",
