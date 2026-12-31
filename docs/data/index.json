@@ -27,7 +27,16 @@
       "cover": "covers/red-hot-chili-peppers-californication.jpg",
       "file": "albums/red-hot-chili-peppers-californication.json",
       "versions": 3
+    },
+    {
+      "id": "rush-moving-pictures",
+      "title": "Moving Pictures",
+      "artist": "Rush",
+      "year": 1981,
+      "cover": "covers/rush-moving-pictures.jpg",
+      "file": "albums/rush-moving-pictures.json",
+      "versions": 1
     }
   ],
-  "updated": "2026-12-04"
+  "updated": "2026-12-31"
 }
