@@ -31,6 +31,7 @@
 </main>
 <a class="next" href="albums.html"><span>Next</span><b>Albums</b><span>See every album we have measured</span></a>
 <footer><p>Up to Eleven? is a digital humanities project by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><nav aria-label="All pages"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a><a href="contribute.html">Contribute</a><a href="https://github.com/tprisco/up-to-eleven">Data and code</a></nav></footer>
+<script src="sky.js"></script>
 <script src="site.js"></script>
 <script>
 (function(){
@@ -67,15 +68,15 @@ function tell(A){
     if(a!==b&&o.tracks[a]===Math.min.apply(null,o.tracks)&&d0>=1){var kept=d1>=d0-.3;
       S.push({h:kept?'The quiet song is still the quiet song.':'The quiet song moved closer.',p:q(A.songs[a])+' was '+n1(d0)+' below '+q(A.songs[b])+' in '+o.year+' and '+n1(d1)+' below in '+g.year+'.'+(kept&&shut>=1.5&&g.lra>=o.lra-.5?' What shrank was the short peaks, not the contrast between songs.':''),e:loud,o:{outline:1,hot:[a,b]}})}}
   return S}
-var D,B,St=[],says=[],step=-1,box=$('says');
-function on(){if(!St.length)return;var r=$('story').getBoundingClientRect(),i=Math.max(0,Math.min(St.length-1,Math.floor(-r.top/(r.height-innerHeight)*St.length)));if(i===step)return;step=i;says.forEach(function(e,k){e.classList.toggle('on',k===i);e.setAttribute('aria-hidden',String(k!==i))});var o=St[i].o;o.metric=o.metric||'lufs';B.show(St[i].e,o);$('ceil').textContent=o.metric==='near'?'Share of samples within 1 dB of the peak':'0 dB, the most a CD can hold'}
+var D,B,A0,St=[],says=[],step=-1,box=$('says');
+function on(){if(!St.length)return;var r=$('story').getBoundingClientRect(),i=Math.max(0,Math.min(St.length-1,Math.floor(-r.top/(r.height-innerHeight)*St.length)));if(i===step)return;step=i;says.forEach(function(e,k){e.classList.toggle('on',k===i);e.setAttribute('aria-hidden',String(k!==i))});var o=St[i].o;o.metric=o.metric||'lufs';B.show(St[i].e,o);document.documentElement.style.setProperty('--heat',Math.max(0,Math.min(1,(A0.versions[St[i].e].lufs+16)/9)).toFixed(2));$('ceil').textContent=o.metric==='near'?'Share of samples within 1 dB of the peak':'0 dB, the most a CD can hold'}
 /* long titles and very loud records leave less room, so the headline shrinks until it fits
    above the bars. If there is still no room, the text moves onto a dark plate low in the bars, clear of their tops */
 function fitAll(){says.forEach(function(e,i){var h=e.children[0],p=e.children[1];h.style.fontSize='';e.classList.remove('low');var lim=B.top(St[i].e,St[i].o.metric)-(St[i].o.metric?36:12),z=parseFloat(getComputedStyle(h).fontSize),g=0;
   while(e.offsetTop+e.offsetHeight>lim&&z>(innerWidth<760?21:26)&&g++<40){z*=.94;h.style.fontSize=z+'px'}if(e.offsetTop+e.offsetHeight>lim){h.style.fontSize='';e.classList.add('low')}})}
 function play(a,jump){return load(a).then(function(A){
   A.versions.forEach(function(v){var m=A.raw.versions.filter(function(w){return w.year===v.year&&w.label===v.label})[0];v.peak=m.metrics.peak});
-  St=tell(A);step=-1;box.innerHTML=St.map(function(s,i){var t=i?'h2':'h1';return '<div class="say'+(s.half?' half':'')+'"><'+t+'>'+esc(s.h)+'</'+t+'><p>'+esc(s.p)+'</p></div>'}).join('');says=[].slice.call(box.children);
+  A0=A;St=tell(A);step=-1;box.innerHTML=St.map(function(s,i){var t=i?'h2':'h1';return '<div class="say'+(s.half?' half':'')+'"><'+t+'>'+esc(s.h)+'</'+t+'><p>'+esc(s.p)+'</p></div>'}).join('');says=[].slice.call(box.children);
   $('track').style.height=(St.length*95)+'vh';$('who').value=a.id;document.title=St[0].h.replace(/\.$/,'')+'. Up to Eleven?';B.album(A);fitAll();
   $('others').innerHTML=D.live.filter(function(b){return b!==a&&b.editions.length>1}).slice(0,12).map(function(b){return '<li><a href="#'+esc(b.id)+'">'+esc(b.title)+', '+esc(b.artist)+'</a></li>'}).join('');
   if(jump)scrollTo(0,0);on()})}

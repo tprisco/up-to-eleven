@@ -20,8 +20,9 @@
 <div class="bar"><div><span class="lab" id="ml">Measure</span><div class="scale meas" role="group" aria-labelledby="ml"></div></div>
 <div id="demo" hidden><label id="dl">Try it with made-up albums added</label><div class="scale" role="group" aria-labelledby="dl"></div></div></div>
 <p class="mnote" aria-live="polite"></p>
-<div class="over"><canvas id="ov" role="img" aria-label="Line chart of average loudness by release year, one line per album. Choose an album from the list below to read its values."></canvas><div class="tip" id="tip"></div></div>
+<div class="over"><canvas id="ov" role="img" aria-label="Line chart of average loudness by release year, one line per album, with the loudness war years, roughly 1990 to 2004, shaded. Choose an album from the list below to read its values."></canvas><div class="tip" id="tip"></div></div>
 <div class="key"><span id="rk"><span id="rlo"></span><i id="ramp"></i><span id="rhi"></span></span><span id="note"></span></div>
+<p class="soft" style="font-size:16px;margin-top:10px">The shaded years follow <a href="https://aes2.org/publications/elibrary-page/?id=17085">Deruty and Tardieu’s 2014 study</a>, which places the loudness war between about 1988 to 1990 and 2004 to 2007. The edges fade because the dates are approximate.</p>
 <h2 style="margin-top:84px">Choose an album</h2>
 <div class="bar"><div><label for="q">Find an album or artist</label><input id="q" type="search" autocomplete="off"></div></div>
 <p id="none" role="status"></p><ul class="covers" id="list"></ul><button class="go" id="more" type="button" hidden></button>
@@ -42,6 +43,7 @@
 </main>
 <a class="next" href="method.html"><span>Next</span><b>Method</b><span>How we measure, and what the numbers mean</span></a>
 <footer><p>Up to Eleven? is a digital humanities project by Thomas Prisco with the Digital Learning and Media Center at Colgate University.</p><nav aria-label="All pages"><a href="index.html">Home</a><a href="story.html">Story</a><a href="albums.html">Albums</a><a href="method.html">Method</a><a href="check.html">Check your copy</a><a href="about.html">About</a><a href="contribute.html">Contribute</a><a href="https://github.com/tprisco/up-to-eleven">Data and code</a></nav></footer>
+<script src="sky.js"></script>
 <script src="site.js"></script>
 <script>(function(){
 /* overview: one line per album */
@@ -53,12 +55,18 @@ function fake(n){var r=rnd(41),g=function(){return (r()+r()+r()-1.5)*1.5},o=[];
     e.forEach(function(v){v.gap=Math.max(5,.4-v.lufs+g()*.6);v.near=v.lufs<-11?.001:Math.pow((v.lufs+11)/5,2)*.7*(.6+r()*.8);v.lra=Math.max(2,6.5+g()*2)});if(e.length>1)o.push({title:'Made-up album '+(i+1),artist:'',fake:true,editions:e})}return o}
 var mt='lufs',was='lufs',mix=1;
 function match(a){var q=$('q').value.trim().toLowerCase();return !q||(a.title+' '+a.artist).toLowerCase().indexOf(q)>=0}
+/* Deruty and Tardieu (2014) place the loudness war between 1988/1990 and 2004/2007, so the edges fade across those years. */
+var WAR=[1988,1990,2004,2007];
 function drawOver(){
   var r=fit(ov),x=r[0],W=r[1],H=r[2],sm=W<760,L=sm?18:0,R=W-(sm?128:190),B=H-34,y0=1e9,y1=0;
-  all.forEach(function(a){a.editions.forEach(function(e){y0=Math.min(y0,e.year);y1=Math.max(y1,e.year)})});y0=Math.floor((y0-1)/5)*5;y1=Math.ceil((y1+1)/5)*5;
+  all.forEach(function(a){a.editions.forEach(function(e){y0=Math.min(y0,e.year);y1=Math.max(y1,e.year)})});y0=Math.floor((Math.min(y0,1986)-1)/5)*5;y1=Math.ceil((Math.max(y1,2013)+1)/5)*5;
   function X(y){return L+(y-y0)/(y1-y0)*(R-L)}var top={lufs:20,gap:20,lra:0,near:0};all.forEach(function(a){a.editions.forEach(function(e){top.lra=Math.max(top.lra,e.lra*1.15,12);top.near=Math.max(top.near,e.near*1.15,.1)})});
   function Yv(v,k){return k==='lufs'?-v/20*B:B-v/top[k]*(B-34)}function Y(l){return Yv(l,mt)}function YE(e){return mix<1?Yv(e[was],was)*(1-mix)+Yv(e[mt],mt)*mix:Yv(e[mt],mt)}
   function C(e){return MET[mt].css(e[mt])}
+  var wa=X(WAR[0]),wz=X(WAR[3]),wg=x.createLinearGradient(wa,0,wz,0);
+  [[0,0],[1,.2],[2,.2],[3,0]].forEach(function(q){wg.addColorStop((X(WAR[q[0]])-wa)/(wz-wa),'rgba(196,14,50,'+q[1]+')')});
+  x.fillStyle=wg;x.fillRect(wa,0,wz-wa,B);x.textAlign='center';x.fillStyle=INK;font(x,800,sm?12:17,1);x.fillText('Loudness war',(X(WAR[1])+X(WAR[2]))/2,sm?44:30);
+  if(!sm){font(x,400,15);x.fillStyle='#D9C6CE';x.fillText('roughly 1990 to 2004',(X(WAR[1])+X(WAR[2]))/2,52)}
   x.textAlign='left';font(x,400,sm?13:15);
   var tk=mt==='lufs'?[-5,-10,-15]:[],st=mt==='near'?[.02,.05,.1,.2,.5,1,2].filter(function(q){return top.near/q<=5})[0]||5:5;if(mt!=='lufs')for(var q0=st;q0<top[mt]*.98;q0+=st)tk.push(q0);
   tk.forEach(function(l,i){x.strokeStyle='#33232B';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(l));x.lineTo(W,Y(l));x.stroke();x.fillStyle='#B5A3AB';x.fillText(mt==='near'?l.toFixed(st<.1?2:1)+'%'+(i===tk.length-1?' of samples':''):f(l).replace('.0','')+((mt==='lufs'?i===0:i===tk.length-1)?' '+MET[mt].unit:''),L,Y(l)-6)});
@@ -66,7 +74,7 @@ function drawOver(){
   pts=[];var dense=all.length>60,cut=y0+(y1-y0)*prog,labels=[];
   function line(a,o,w,ring){var e=a.editions,prev=null;
     for(var i=0;i<e.length;i++){var p=[X(e[i].year),YE(e[i])];if(e[i].year>cut&&prev==null)return;
-      if(i){var q=e[i-1],k=Math.min(1,(cut-q.year)/(e[i].year-q.year||1));if(k<=0)return;var s=[X(q.year),YE(q)],n=[s[0]+(p[0]-s[0])*k,s[1]+(p[1]-s[1])*k],g=x.createLinearGradient(s[0],s[1],p[0]+.01,p[1]);g.addColorStop(0,C(q));g.addColorStop(1,C(e[i]));x.globalAlpha=o;x.strokeStyle=g;x.lineWidth=w;x.beginPath();x.moveTo(s[0],s[1]);x.lineTo(n[0],n[1]);x.stroke();if(k<1)return}
+      if(i){var q=e[i-1],k=Math.min(1,(cut-q.year)/(e[i].year-q.year||1));if(k<=0)return;var s=[X(q.year),YE(q)],n=[s[0]+(p[0]-s[0])*k,s[1]+(p[1]-s[1])*k],g=x.createLinearGradient(s[0],s[1],p[0]+.01,p[1]);g.addColorStop(0,C(q));g.addColorStop(1,C(e[i]));x.globalAlpha=o;[[AIR,w+5],[g,w]].slice(w<3?1:0).forEach(function(z){x.strokeStyle=z[0];x.lineWidth=z[1];x.beginPath();x.moveTo(s[0],s[1]);x.lineTo(n[0],n[1]);x.stroke()});if(k<1)return}
       prev=1}
     }
   function dots(a,o,rad){a.editions.forEach(function(e){if(e.year>cut)return;var p=[X(e.year),YE(e)];x.globalAlpha=o;x.beginPath();x.arc(p[0],p[1],rad,0,7);x.fillStyle=C(e);x.fill();if(rad>4){x.lineWidth=2;x.strokeStyle=AIR;x.stroke()}pts.push([p[0],p[1],a,e])})}

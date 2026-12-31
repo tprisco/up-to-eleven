@@ -2,7 +2,7 @@
 var $=function(i){return document.getElementById(i)},reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var INK='#F6ECEE',AIR='#110A0C',FACE='Text,system-ui,sans-serif',BIG='Display,Text,sans-serif',FLOOR=-24;
 /* one colour rule for the whole site: brighter means louder */
-var STOPS=[[-20,[78,18,30]],[-15,[124,20,36]],[-12,[158,18,38]],[-9,[214,26,42]],[-7,[255,62,66]],[-4,[255,170,170]]];
+var STOPS=[[-20,[70,14,34]],[-15,[112,14,42]],[-12,[146,12,46]],[-9,[196,14,50]],[-7,[234,26,66]],[-4,[255,140,166]]];
 function col(l){var a=STOPS[0],i;if(l<=a[0])return a[1];for(i=1;i<STOPS.length;i++){var b=STOPS[i];if(l<=b[0]){var t=(l-a[0])/(b[0]-a[0]);return a[1].map(function(v,k){return Math.round(v+(b[1][k]-v)*t)})}a=b}return a[1]}
 function css(l,o){return 'rgba('+col(l).join()+','+(o==null?1:o)+')'}
 function onCol(l){var c=col(l).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}),L=.2126*c[0]+.7152*c[1]+.0722*c[2];return 1.05/(L+.05)>=4.5?'#fff':AIR}

@@ -1,11 +1,19 @@
 /* Up to Eleven? One idea: brighter and taller means louder. Every colour comes from the variables below. */
 @font-face{font-family:Display;src:url(fonts/display.woff2);font-weight:200 900;font-display:swap}
 @font-face{font-family:Text;src:url(fonts/text.woff2);font-weight:400 700;font-display:swap}
-:root{color-scheme:dark;--air:#110A0C;--panel:#26151D;--ink:#F6ECEE;--soft:#B5A3AB;--line:#3A2831;--loud:#FF3E42;--face:Text,system-ui,sans-serif;--big:Display,Text,sans-serif}
+:root{color-scheme:dark;--air:#110A0C;--panel:#26151D;--ink:#F6ECEE;--soft:#B5A3AB;--line:#3A2831;--loud:#EA1A42;--face:Text,system-ui,sans-serif;--big:Display,Text,sans-serif}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{overflow-x:clip}
-body{font:400 18px/1.5 var(--face);color:var(--ink);background:var(--air);overflow-x:clip}
+body{font:400 18px/1.5 var(--face);color:var(--ink);background:#0B070B;overflow-x:clip}
+/* backdrop: night sky, with a red horizon that brightens as the music does (--heat, set by the story) */
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none}
+body::before{background:radial-gradient(70% 55% at 92% -6%,rgba(120,8,44,.42),rgba(120,8,44,0) 72%),linear-gradient(180deg,#09060B 0%,#10080D 55%,#1A0811 100%)}
+body::after{z-index:-2;background:radial-gradient(115% 62% at 50% 116%,rgba(176,10,52,.78),rgba(120,8,40,.34) 45%,rgba(120,8,40,0) 74%);opacity:calc(.5 + .5*var(--heat,.3));transition:opacity 1.2s}
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#sky canvas{display:block;width:100%}
+#sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFE6EC;animation:twinkle 6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.08}50%{opacity:.85}}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 a:hover{text-decoration-color:var(--loud);text-decoration-thickness:3px}
 button,input{font:inherit;color:inherit}
@@ -77,7 +85,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--loud);cursor:pointer
 .how{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px;margin-top:40px}
 .how p{margin-top:10px;color:var(--soft)}
 /* story */
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--air)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .stage .top{position:absolute;left:0;right:0;top:0;height:64px}
 .ceil{position:absolute;z-index:3;left:32px;top:70px;font-size:14px;color:var(--soft)}
 .who{position:absolute;z-index:5;right:32px;top:69px}
@@ -156,7 +164,7 @@ input[type=file]::file-selector-button{font:700 16px var(--face);background:var(
 .form .w{grid-column:1/-1}
 .form input:not([type=file]){display:block;width:100%;margin-top:4px;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:none;padding:8px 0;font-weight:400}
 ::placeholder{color:var(--soft);opacity:1}
-.err{color:#FF8A8C;font-weight:700}
+.err{color:#FF8FA8;font-weight:700}
 .steps{padding-left:1.3em;margin-top:18px}.steps li{padding:6px 0 6px 6px}
 .two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px 80px;align-items:start}
 @media (max-width:1000px){.hero,.duo,.two{grid-template-columns:minmax(0,1fr)}.hero .txt{padding:48px 32px 40px}.hero .pic{height:70svh}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -173,4 +181,4 @@ input[type=file]::file-selector-button{font:700 16px var(--face);background:var(
  .rows li{grid-template-columns:minmax(0,1fr) auto}.rows svg{grid-column:1/-1;grid-row:2}.dir a{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr);padding:26px 18px;margin-top:84px}
  .covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.head{gap:16px}.head .art{width:92px}.head .art.tile{font-size:10px;padding:7px;overflow-wrap:normal}.drop{padding:28px 20px}footer{padding:26px 18px 60px;margin-top:90px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
