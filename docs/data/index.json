@@ -11,6 +11,15 @@
       "versions": 3
     },
     {
+      "id": "michael-jackson-thriller",
+      "title": "Thriller",
+      "artist": "Michael Jackson",
+      "year": 1982,
+      "cover": "covers/michael-jackson-thriller.jpg",
+      "file": "albums/michael-jackson-thriller.json",
+      "versions": 1
+    },
+    {
       "id": "nirvana-nevermind",
       "title": "Nevermind",
       "artist": "Nirvana",
