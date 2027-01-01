@@ -4,7 +4,7 @@
   "title": "The Number Of The Beast",
   "artist": "Iron Maiden",
   "year": 1982,
-  "cover": null,
+  "cover": "covers/iron-maiden-the-number-of-the-beast.jpg",
   "versions": [
     {
       "id": "1987-original-1982-master",
@@ -705,7 +705,7 @@
           "near_peak_pct": 0.4961
         }
       ],
-      "measured_at": "2027-01-01T21:03:55Z",
+      "measured_at": "2027-01-01T21:08:20Z",
       "tool": "up-to-eleven measure.py 3"
     }
   ]
