@@ -155,7 +155,44 @@ def find_tracks(folder):
         ordered = [by[n] for n in order if n in by]
         if len(ordered) == len(files):
             return ordered
+    # No usable cue: if the names carry no numbers, use the track numbers stored in the files.
+    if not all(re.match(r"\s*\d", p.name) for p in files):
+        nums = {}
+        for p in files:
+            try:
+                with sf.SoundFile(str(p)) as f:
+                    m = re.match(r"\s*(\d+)", str(f.copy_metadata().get("tracknumber", "")))
+            except Exception:
+                m = None
+            if m: nums[p] = int(m.group(1))
+        if len(nums) == len(files) and len(set(nums.values())) == len(files):
+            return sorted(files, key=nums.get)
+        print("  WARNING: the files have no track numbers, so the songs are in alphabetical order. Number the file names (01, 02, ...) and run this again.")
     return sorted(files, key=natural_key)
+
+
+def base_title(t):
+    """Album title without trailing edition notes: 'X (1992 MFSL) [FLAC]' -> 'X'."""
+    while True:
+        n = re.sub(r"\s*[(\[][^()\[\]]*[)\]]\s*$", "", t)
+        if n == t or not n.strip(): return t.strip()
+        t = n
+
+
+def same_album(data_dir, artist, title):
+    """An album already on the site with this artist and title, ignoring edition notes."""
+    idx = load_json(Path(data_dir) / "index.json", {"albums": []})
+    hits = [a for a in idx["albums"] if slug(a["artist"]) == slug(artist) and slug(base_title(a["title"])) == slug(base_title(title))]
+    return min(hits, key=lambda a: len(a["title"])) if hits else None
+
+
+def missing_songs(album, result):
+    """Songs every other version has that this rip does not."""
+    key = lambda t: slug(base_title(t["title"]))
+    sets = [{key(t): t["title"] for t in v["tracks"]} for v in album.get("versions", [])]
+    if not sets: return []
+    common = set(sets[0]).intersection(*sets[1:]); have = {key(t) for t in result["tracks"]}
+    return [n for k, n in sets[0].items() if k in common and k not in have]
 
 
 def read_text(path):
@@ -384,6 +421,13 @@ def main():
     existing = None
     if not aid and artist and title:
         aid = slug(f"{artist}-{title}")
+    if not args.album_id and artist and title and not (aid and (Path(args.data_dir) / "albums" / f"{slug(aid)}.json").exists()):
+        hit = same_album(args.data_dir, artist, title)
+        if hit:
+            if not sys.stdin.isatty():
+                print(f"  note: this looks like a version of {hit['title']}. To add it there, use --album-id {hit['id']}")
+            elif (ask(f"Add this as a version of {hit['artist']} - {hit['title']}? y/n", "y") or "y").lower().startswith("y"):
+                aid = hit["id"]
     if aid and (Path(args.data_dir) / "albums" / f"{slug(aid)}.json").exists():
         existing = load_json(Path(args.data_dir) / "albums" / f"{slug(aid)}.json", {})
         artist = existing.get("artist") or artist; title = existing.get("title") or title  # an existing album keeps its own name
@@ -413,6 +457,11 @@ def main():
         print("  WARNING: these are MP3s. MP3 is lossy, so the numbers are only good for testing. Do not publish them as real measurements.")
     if log["accuraterip"] != "All tracks accurate":
         print("  Note: the log does not confirm every track. Read it before publishing.")
+    gone = missing_songs({"versions": [v for v in (existing or {}).get("versions", []) if v["id"] != slug(f"{args.year}-{args.label}")]}, result)
+    if gone:
+        print(f"  WARNING: this rip has {len(result['tracks'])} songs. Missing: {', '.join(gone)}. The album numbers will not be comparable.")
+        if sys.stdin.isatty() and not (ask("Add it anyway? y/n", "n") or "n").lower().startswith("y"):
+            sys.exit("Not added.")
     update_data(args, result, log)
     if not args.dry_run:
         keep = {"artist": artist, "title": title, "album_id": args.album_id, "album_year": args.album_year if not existing else existing.get("year"),

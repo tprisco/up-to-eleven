@@ -36,15 +36,6 @@
       "cover": "covers/rush-moving-pictures.jpg",
       "file": "albums/rush-moving-pictures.json",
       "versions": 2
-    },
-    {
-      "id": "rush-moving-pictures-1992-mfsl-ultradisc-ii-udcd-569",
-      "title": "Moving Pictures (1992 MFSL Ultradisc II UDCD 569)",
-      "artist": "Rush",
-      "year": 1981,
-      "cover": null,
-      "file": "albums/rush-moving-pictures-1992-mfsl-ultradisc-ii-udcd-569.json",
-      "versions": 1
     }
   ],
   "updated": "2027-01-01"
