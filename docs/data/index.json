@@ -2,6 +2,15 @@
   "schema": 1,
   "albums": [
     {
+      "id": "dire-straits-brothers-in-arms",
+      "title": "Brothers In Arms",
+      "artist": "Dire Straits",
+      "year": 1985,
+      "cover": "covers/dire-straits-brothers-in-arms.jpg",
+      "file": "albums/dire-straits-brothers-in-arms.json",
+      "versions": 1
+    },
+    {
       "id": "iron-maiden-the-number-of-the-beast",
       "title": "The Number Of The Beast",
       "artist": "Iron Maiden",
