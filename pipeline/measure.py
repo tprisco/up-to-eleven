@@ -220,8 +220,8 @@ def title_of(path, info):
 
 
 # ---------- Measurement ----------
-def measure_folder(folder):
-    tracks = find_tracks(folder)
+def measure_folder(folder, first=None):
+    tracks = find_tracks(folder)[:first]
     fs0 = None; album_bins = None; stats = {"peak": 0.0, "sumsq": 0.0, "clip": 0, "n": 0, "near": 0, "tp": 0.0}
     out = []
     for i, p in enumerate(tracks, 1):
@@ -373,12 +373,39 @@ def cue_info(folder):
             "barcode": grab(r'^\s*CATALOG\s+(\d+)'), "pressing_year_guess": grab(r'^\s*REM DATE\s+(\d{4})')}
 
 
+def embedded_cover(folder):
+    """The front cover stored inside the first FLAC file, saved to a temporary file."""
+    for p in sorted(folder.glob("*.flac"), key=natural_key)[:1]:
+        with open(p, "rb") as f:
+            if f.read(4) != b"fLaC": return None
+            best = None; last = False
+            while not last:
+                h = f.read(4)
+                if len(h) < 4: break
+                last = bool(h[0] & 0x80); body = f.read(int.from_bytes(h[1:4], "big"))
+                if h[0] & 0x7F != 6: continue
+                i = 0
+                def num():
+                    nonlocal i
+                    i += 4; return int.from_bytes(body[i - 4:i], "big")
+                kind = num(); n = num(); mime = body[i:i + n].decode("ascii", "replace").lower(); i += n
+                n = num(); i += n + 16; n = num(); img = body[i:i + n]
+                ext = ".png" if "png" in mime else ".jpg" if "jp" in mime else None
+                if ext and img and (best is None or kind == 3): best = (ext, img)
+            if best:
+                out = Path(tempfile.mkdtemp()) / ("cover" + best[0]); out.write_bytes(best[1]); return out
+    return None
+
+
 def find_cover(folder):
-    imgs = sorted(p for p in folder.iterdir() if p.suffix.lower() in IMG_EXT and not p.name.startswith("."))
-    for p in imgs:
-        if re.search(r"cover|front|folder|album", p.stem, re.I):
-            return p
-    return imgs[0] if imgs else None
+    """A cover image in the folder, then in its subfolders (Scans, Artwork), then inside the music files."""
+    def images(ps): return sorted(p for p in ps if p.is_file() and p.suffix.lower() in IMG_EXT and not p.name.startswith("."))
+    top = images(folder.iterdir()); sub = images(folder.glob("*/*"))
+    for group in (top, sub):
+        for p in group:
+            if re.search(r"cover|front|folder|album", p.stem, re.I) and not re.search(r"back|inside|inlay", p.stem, re.I):
+                return p
+    return (top[0] if top else None) or embedded_cover(folder) or (sub[0] if sub else None)
 
 
 def ask(prompt, default=None):
@@ -395,7 +422,7 @@ def main():
     ap.add_argument("--album-id"); ap.add_argument("--title"); ap.add_argument("--artist"); ap.add_argument("--album-year", type=int)
     ap.add_argument("--year", type=int, help="release year of this pressing"); ap.add_argument("--label", help='for example "Early CD" or "2011 Remaster"')
     ap.add_argument("--catalog"); ap.add_argument("--barcode"); ap.add_argument("--note"); ap.add_argument("--cover")
-    ap.add_argument("--data-dir", default="docs/data"); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--check", action="store_true")
+    ap.add_argument("--data-dir", default="docs/data"); ap.add_argument("--first", type=int, help="measure only the first N songs, to leave out bonus tracks"); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.check:
         sys.exit(0 if check(args.data_dir) else 1)
@@ -449,7 +476,17 @@ def main():
     args.cover = str(cov) if (cov and not (existing and existing.get("cover") and not args.cover)) else None
     if args.cover: print(f"Cover: {Path(args.cover).name}")
     print(f"\n{artist} - {title} ({args.year} {args.label})\nMeasuring {folder}")
-    result = measure_folder(folder); log = read_log(folder)
+    args.first = args.first or saved.get("first")
+    others = [len(v["tracks"]) for v in (existing or {}).get("versions", []) if v["id"] != slug(f"{args.year}-{args.label}")]
+    if others and not args.first:
+        count = len(find_tracks(folder)); least = min(others)
+        if count > least:
+            print(f"  This rip has {count} songs. Another version has {least}, so the rest look like bonus tracks.")
+            if sys.stdin.isatty():
+                if (ask(f"Measure only the first {least}? y/n", "y") or "y").lower().startswith("y"): args.first = least
+            else:
+                print(f"  note: use --first {least} to leave them out.")
+    result = measure_folder(folder, args.first); log = read_log(folder)
     m = result["metrics"]
     print(f"\nAlbum: {fmt(m['lufs'])} LUFS, LRA {fmt(m['lra'])} LU, crest {fmt(m['crest'])} dB, peak {fmt(m['peak'])} dBFS, true peak {fmt(m['true_peak'])} dBTP, clipped {m['clip_pct']} %, near peak (within 1 dB) {m['near_peak_pct']} %")
     print(f"Rip log: {log['ripper']}, AccurateRip: {log['accuraterip']}")
@@ -466,6 +503,7 @@ def main():
     if not args.dry_run:
         keep = {"artist": artist, "title": title, "album_id": args.album_id, "album_year": args.album_year if not existing else existing.get("year"),
                 "year": args.year, "label": args.label, "catalog": args.catalog, "barcode": args.barcode}
+        if args.first: keep["first"] = args.first
         try: ij.write_text(json.dumps(keep, indent=2) + "\n")
         except OSError: pass
 
