@@ -11,6 +11,15 @@
       "versions": 2
     },
     {
+      "id": "iggy-and-the-stooges-raw-power",
+      "title": "Raw Power",
+      "artist": "Iggy and the Stooges",
+      "year": 1973,
+      "cover": "covers/iggy-and-the-stooges-raw-power.jpg",
+      "file": "albums/iggy-and-the-stooges-raw-power.json",
+      "versions": 1
+    },
+    {
       "id": "iron-maiden-the-number-of-the-beast",
       "title": "The Number Of The Beast",
       "artist": "Iron Maiden",
